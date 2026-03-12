@@ -44,17 +44,22 @@ jobs:
       - name: Start application
         run: docker compose -f docker-compose.yml up -d postgres-db backend-api frontend-ui
 
-      - name: Wait for backend
+      - name: Wait for backend and database
         run: |
           for i in {1..40}; do
-            if curl -sSf http://localhost:3001/api/v1/tickets > /dev/null; then
-              echo "Backend is ready"
+            # Запрашиваем эндпоинт, получаем HTTP-статус
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3001/api/v1/tickets || echo "000")
+            
+            if [ "$STATUS" = "200" ]; then
+              echo "Backend and Database are ready!"
               exit 0
             fi
-            echo "Waiting for backend... ($i/40)"
+            
+            echo "Waiting for services... (HTTP: $STATUS) ($i/40)"
             sleep 3
           done
-          echo "Backend did not start in time"
+          
+          echo "Services did not start correctly in time"
           docker compose -f docker-compose.yml logs
           exit 1
 
