@@ -44,6 +44,33 @@ jobs:
       - name: Start application
         run: docker compose -f docker-compose.yml up -d postgres-db backend-api frontend-ui
 
+      - name: Wait for backend to be ready
+        run: |
+          echo "Waiting for backend to be ready..."
+          timeout=120
+          counter=0
+          while [ $counter -lt $timeout ]; do
+            if curl -s -f http://localhost:3001/api/v1/tickets > /dev/null 2>&1; then
+              echo "Backend is ready!"
+              break
+            fi
+            echo "Waiting... ($counter/$timeout seconds)"
+            sleep 2
+            counter=$((counter + 2))
+            
+            # Show logs if taking too long
+            if [ $counter -eq 60 ]; then
+              echo "Still waiting... Showing logs:"
+              docker compose -f docker-compose.yml logs backend-api --tail 20
+            fi
+          done
+          
+          if [ $counter -ge $timeout ]; then
+            echo "Backend failed to start within $timeout seconds"
+            docker compose -f docker-compose.yml logs backend-api
+            exit 1
+          fi
+
       - name: Show running containers
         run: docker compose -f docker-compose.yml ps
 
@@ -60,7 +87,9 @@ jobs:
             --env-var baseUrl=http://localhost:3001 \
             --reporters cli,json \
             --reporter-json-export /etc/newman/newman-report.json \
-            --timeout-request 5000
+            --timeout-request 10000 \
+            --timeout-script 10000 \
+            --delay-request 100
 
       - name: Upload Newman report
         if: always()
@@ -68,6 +97,16 @@ jobs:
         with:
           name: newman-report
           path: tests/newman-report.json
+
+      - name: Show container logs if tests fail
+        if: failure()
+        run: |
+          echo "=== Backend API logs ==="
+          docker compose -f docker-compose.yml logs backend-api --tail 50
+          echo "=== Frontend UI logs ==="
+          docker compose -f docker-compose.yml logs frontend-ui --tail 20
+          echo "=== PostgreSQL logs ==="
+          docker compose -f docker-compose.yml logs postgres-db --tail 20
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
