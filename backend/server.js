@@ -1,5 +1,6 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
+const cors = require("cors");
 const bodyParser = require("body-parser");
 const { validate: uuidValidate } = require("uuid");
 const { Pool } = require("pg");
