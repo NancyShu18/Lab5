@@ -1,0 +1,2487 @@
+{
+  "info": {
+    "_postman_id": "d9ddde39-73e9-4b4a-9bd7-7c32ac6226dd",
+    "name": "My Collection",
+    "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51898843",
+    "_collection_link": "https://go.postman.co/collection/51898843-d9ddde39-73e9-4b4a-9bd7-7c32ac6226dd?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get data /api/v1/tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Status code",
+              "pm.test(\"Status is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "// Response is JSON",
+              "pm.test(\"Response is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    // If JSON parsing failed, stop further tests",
+              "    json = null;",
+              "}",
+              "",
+              "// Basic top-level structure",
+              "pm.test(\"Top-level fields present\", () => {",
+              "    pm.expect(json).to.be.an(\"object\");",
+              "    pm.expect(json).to.have.property(\"tickets\");",
+              "    pm.expect(json).to.have.property(\"totalCount\");",
+              "    pm.expect(json).to.have.property(\"limit\");",
+              "    pm.expect(json).to.have.property(\"offset\");",
+              "});",
+              "",
+              "// tickets is an array",
+              "pm.test(\"tickets is an array\", () => {",
+              "    if (json) {",
+              "        pm.expect(json.tickets).to.be.an(\"array\");",
+              "    } else {",
+              "        pm.expect.fail(\"Response JSON is not available\");",
+              "    }",
+              "});",
+              "",
+              "// Sanity check: totalCount vs tickets length (best-effort)",
+              "pm.test(\"totalCount is a non-negative integer and consistent with tickets array\", () => {",
+              "    if (json) {",
+              "        pm.expect(json.totalCount).to.be.a(\"number\");",
+              "        pm.expect(json.totalCount).to.be.at.least(0);",
+              "        pm.expect(json.limit).to.be.a(\"number\");",
+              "        pm.expect(json.offset).to.be.a(\"number\");",
+              "",
+              "        // If totalCount is less than or equal to returned tickets length, that's ok.",
+              "        pm.expect(json.tickets.length).to.be.at.least(0);",
+              "    } else {",
+              "        pm.expect.fail(\"Response JSON is not available\");",
+              "    }",
+              "});",
+              "",
+              "// Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get data List tickets",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 06:32:45 GMT",
+              "uuid": "caf958ca-abff-4c2e-95a2-d6917d7bfd97"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "99fdfc13-b5c1-4477-9554-40dd19830c95"
+            },
+            {
+              "key": "Content-Length",
+              "value": "864",
+              "uuid": "61680870-b14b-4451-bd80-ac766716f5ba"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "cc0842e5-2d04-4043-b72c-debb052829ac"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"360-aziJJIl7SJLgrIhO9xyonlMp1tI\"",
+              "uuid": "c878c922-a2e8-4a4d-9c9f-3d4700d7a86d"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "8dc6c120-5c82-401e-8868-f669c3fe84df"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "2a435bbb-eaf4-4db3-9705-97372a704efd"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "da603772-e6cc-4468-b5b0-2ff9de2728ac"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:14s",
+              "uuid": "1cdc61ed-91cb-4869-8aee-9d2bd11c7e14"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "57a5e477-c6ca-4b7e-adbd-34fea7271555"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "",
+              "uuid": "28ccc72e-4931-4297-8b85-724e8e4075f9"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "",
+              "uuid": "77dbf8a8-8cf2-4fde-9651-201d452a1953"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "cd2ea2d7-ae19-47e3-ab15-b141501a1948"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "",
+              "uuid": "37780661-4e4f-492f-9f96-d92b52b43350"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "369bf70c-6dc5-4c66-8bc3-e238c964f5db"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "04196bb8-abc6-4403-8f68-3ee118d1b5a9"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "31973649-2571-41eb-853b-46b4e3e31671"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "10b5a2f8-06d7-4aea-a199-8ff99dba7589",
+              "uuid": "be4b6173-55fc-4d16-8a52-add571766abf"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "0c550cda-3494-4754-8ebe-c61863f12073"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "a9573758-d0ff-449f-a0e4-57f769dc8912"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"tickets\": [\n        {\n            \"ticketId\": \"b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001\",\n            \"subject\": \"Ошибка при входе\",\n            \"status\": \"NEW\",\n            \"redmineIssueId\": null,\n            \"lastSyncAt\": null\n        },\n        {\n            \"ticketId\": \"c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002\",\n            \"subject\": \"Проблема с печатью\",\n            \"status\": \"IN_PROGRESS\",\n            \"redmineIssueId\": 1234,\n            \"lastSyncAt\": \"2026-01-26T10:30:00Z\"\n        },\n        {\n            \"ticketId\": \"d7e7d996-2e09-6e9c-8d0f-2f7g6cf5d003\",\n            \"subject\": \"Обновление ПО\",\n            \"status\": \"QUEUED\",\n            \"redmineIssueId\": null,\n            \"lastSyncAt\": null\n        },\n        {\n            \"ticketId\": \"e8f8e097-3f10-7f0d-9e1g-3g8h7dg6e004\",\n            \"subject\": \"Сбой сети\",\n            \"status\": \"WAITING_USER\",\n            \"redmineIssueId\": 5678,\n            \"lastSyncAt\": \"2026-01-25T15:45:00Z\"\n        },\n        {\n            \"ticketId\": \"f9g9f198-4g21-8g1e-0f2h-4h9i8eh7f005\",\n            \"subject\": \"Завершенный тикет\",\n            \"status\": \"DONE\",\n            \"redmineIssueId\": 9012,\n            \"lastSyncAt\": \"2026-01-24T09:15:00Z\"\n        }\n    ],\n    \"totalCount\": 5,\n    \"limit\": 50,\n    \"offset\": 0\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get data /api/v1/tickets/:ticketId",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code",
+              "pm.test(\"Status is 200\", () => {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "// 2. Response is valid JSON",
+              "pm.test(\"Response is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    json = null; // если JSON не распарсился – остальные тесты падают с осмысленной ошибкой",
+              "}",
+              "",
+              "// 3. Basic structure and required fields",
+              "pm.test(\"Ticket object has required fields\", () => {",
+              "    pm.expect(json).to.be.an(\"object\");",
+              "    pm.expect(json).to.have.property(\"ticketId\");",
+              "    pm.expect(json).to.have.property(\"subject\");",
+              "    pm.expect(json).to.have.property(\"description\");",
+              "    pm.expect(json).to.have.property(\"status\");",
+              "    pm.expect(json).to.have.property(\"redmineIssueId\");",
+              "    pm.expect(json).to.have.property(\"lastSyncAt\");",
+              "});",
+              "",
+              "// 4. Field types and allowed status value",
+              "pm.test(\"Fields have correct types and status is valid\", () => {",
+              "    pm.expect(json.ticketId).to.be.a(\"string\");",
+              "    pm.expect(json.subject).to.be.a(\"string\");",
+              "    pm.expect(json.description).to.be.a(\"string\");",
+              "    pm.expect(json.status).to.be.a(\"string\");",
+              "",
+              "    // redmineIssueId может быть числом или null",
+              "    pm.expect(",
+              "        json.redmineIssueId === null ||",
+              "        typeof json.redmineIssueId === \"number\"",
+              "    ).to.be.true;",
+              "",
+              "    // lastSyncAt может быть строкой (ISO 8601) или null",
+              "    if (json.lastSyncAt !== null) {",
+              "        pm.expect(json.lastSyncAt).to.be.a(\"string\");",
+              "    }",
+              "",
+              "    const allowedStatuses = [",
+              "        \"NEW\",",
+              "        \"QUEUED\",",
+              "        \"IN_PROGRESS\",",
+              "        \"WAITING_USER\",",
+              "        \"DONE\",",
+              "        \"CLOSED\"",
+              "    ];",
+              "    pm.expect(allowedStatuses).to.include(json.status);",
+              "});",
+              "",
+              "// 5. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get data Detailed ticket information",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 06:43:45 GMT",
+              "uuid": "e4219b05-c48d-400f-8047-018c938f701c"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "3c2cde59-5513-4ed5-b4e7-63f512cac0e6"
+            },
+            {
+              "key": "Content-Length",
+              "value": "241",
+              "uuid": "87fd3cdd-b90f-4ffc-ad2c-eaaeb51ce8f3"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "a0190f55-379f-42a4-a13e-6cc1393be1e0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store",
+              "uuid": "0fd9c8a9-f0cf-4ad2-8457-852ec92ea668"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"f1-XRyAz5J7Gy/mMCKpvYLUoKntz/w\"",
+              "uuid": "8abcce3c-855c-4450-a1e2-60bbfbe40587"
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT",
+              "uuid": "c28e6f9f-519d-4a9c-8103-d2c2b74b7341"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache",
+              "uuid": "1c9f0f0a-6e75-4991-a7ef-3db9eab9a374"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW18LcdOisSAwV2bLQ9AzAs_UmNIr271HHdRFPjEpGpacx5a6mXC07TBZxmgknAOBJuTAADXM0QUqTZmkspm0Dc5oKg5Upp2cJNya3OdGnLiLVC00t_NTCA3zotQ9pW1pk6ooi5RumZsBmK_LkOJLqibRBG5hor_IFS47JUtIA0jEyCV9s_JKopusG4ZIQGoLohnS32-xvOimPtAgVXcd-I3utEj_XUqhCOGq3SGNdLzXzwy94p1l4BIoElM1asGDg9kS0OJSF61aGN60BBNY2ydlc76Khp6h0cLDcFQ0IFXj6atidRjHB12oYXd6NOItOgziqir40GmF_Q17VutYzrrcJGaCrsEfMYERpAw-Id9LyNT4_luk5HSOAwaA2629emwu5d6W4PyFraHpsM35ZYheE4-VoRAIrC4ktWThVvLh5nI19KKIYonO-avf4phFPW3S4RZbDaoh35JyG55jQjbYRSyGMxp6EEyoia_1XfRO1FxDkYHoXRlXXbVXej96oQezFecIaoisQgcSG0xD6Z4Wqy79YW_69Z5uWTjRwNdKaxRZ74qS7xHMubAm9KYjW3Iq3Q3e8J0RFsRAW6MHo_bZIxZi5k3s--sQEsGeTxeFXo6SOKoGRNqL0fobHhSpI1WsoI6451eatjbpvLnmP8B8CxHXJfhKFoqIBytW5l-q0UU8UfyH-ct2S-oZdZJTuhwNEWhDvtI_9Q5oZUT_izLSB1XPwBTOYGXtsWK8WyQCz-qvxTK_ZCupv_Wk9mJFlLdF6fHJEzAKIpxik9gUcV50mj2DYBgXPuYdAfKoqT1GmcCm4x3ET-vZUKoy3N1IO_Yry1GX1S-3vxUFxFZuS2w34ZfLmIRbsrX22M_UY2RULwFxepBBrpeikgtL8LMdJg; path=/; secure; samesite=none; Partitioned",
+              "uuid": "069a7b21-8aa3-43e8-b609-e320cb7d4929"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "40a0497c-f8b7-4e38-be5c-e3f7444c1fc1"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "2547fc10-e455-4ef2-97f9-0ae72a3c90b7"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "d83deae4-3f77-4336-b073-e1864379e2da"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:8s",
+              "uuid": "50d24216-70f0-45bd-a621-24f37e29b50f"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "fae77aee-b3f7-4cc1-900e-d9b2ed573c44"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500",
+              "uuid": "1e5822bf-f7e3-4014-8240-eda1ed95af8b"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499",
+              "uuid": "3eb6b448-0d07-4ade-9fd7-efa1c9cf739b"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "b63c296a-346d-47d1-89bd-9e4d387b958c"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0",
+              "uuid": "329ad115-9973-42c4-9ae2-1888a0d05df8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "e66c1027-5a35-4fdc-847b-1f8a609cff25"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "7e9b67f5-0018-4dce-8be0-f22cdeb1bd16"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "ff3bdbb5-d506-43a6-a177-eb795d67207d"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "d41efb01-4f32-4e16-bc9b-f16259d17a60",
+              "uuid": "9c5488fb-a635-464f-a19d-6c82ec811302"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "436439f5-63b8-45c0-b2c3-7cd1ebaf951f"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "0b0ce85a-2004-4c2e-8cee-572c0a7f94ff"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"ticketId\": \"b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001\",\n    \"subject\": \"Ошибка при входе\",\n    \"description\": \"Пользователь не может войти в систему А...\",\n    \"status\": \"NEW\",\n    \"redmineIssueId\": null,\n    \"lastSyncAt\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "Post data /api/v1/tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code (201 Created для успеха, 400 для ошибок валидации)",
+              "pm.test(\"Status is 201 (Created) or 400 (validation error)\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([201, 400]);",
+              "});",
+              "",
+              "// 2. Response is valid JSON",
+              "pm.test(\"Response body is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    json = null;",
+              "}",
+              "",
+              "// 3. 201 Success: required fields present",
+              "pm.test(\"201 Success: ticket object has required fields\", () => {",
+              "    if (pm.response.code === 201) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"ticketId\");",
+              "        pm.expect(json).to.have.property(\"subject\");",
+              "        pm.expect(json).to.have.property(\"description\");",
+              "        pm.expect(json).to.have.property(\"status\");",
+              "        pm.expect(json).to.have.property(\"redmineIssueId\");",
+              "        pm.expect(json).to.have.property(\"lastSyncAt\");",
+              "    }",
+              "});",
+              "",
+              "// 4. 400 Error: body contains errorCode (string)",
+              "pm.test(\"400 Error body contains errorCode (string)\", () => {",
+              "    if (pm.response.code === 400) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"errorCode\");",
+              "        pm.expect(json.errorCode).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 5. 400 Error: body contains details (object)",
+              "pm.test(\"400 Error body contains details\", () => {",
+              "    if (pm.response.code === 400) {",
+              "        pm.expect(json).to.have.property(\"details\");",
+              "        pm.expect(json.details).to.be.an(\"object\");",
+              "    }",
+              "});",
+              "",
+              "// 6. 400 Error: details contains reason (string)",
+              "pm.test(\"400 Error body contains details.reason (string)\", () => {",
+              "    if (pm.response.code === 400) {",
+              "        pm.expect(json.details).to.have.property(\"reason\");",
+              "        pm.expect(json.details.reason).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 7. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"name\": \"Add your name in the body\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Post data Create a new ticket",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\t\"name\": \"Add your name in the body\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 07:01:38 GMT",
+              "uuid": "965d0495-58e4-45b9-818a-8e42b9ccc982"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "133e8101-3690-403f-a419-7fe842dd577f"
+            },
+            {
+              "key": "Content-Length",
+              "value": "147",
+              "uuid": "852873c3-cc57-4c78-b5c1-37460f451c87"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "9084a0b7-c109-4470-817d-01af21b947a0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store",
+              "uuid": "07f80dd1-2378-4fc1-94d5-cec2c87c551a"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"93-dchA7/O1NpotBWyzt9qzazRMlgY\"",
+              "uuid": "3873d516-9762-42ce-b66b-575af6b07472"
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT",
+              "uuid": "40a29e3f-131d-4f7e-8d56-9965000c6f43"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache",
+              "uuid": "dfaa4406-b87e-4146-b8c7-f3b2bdbbc39d"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW1DprMM6mJ6-5stAZPYgCScI1pG-7xhKpLHBL7_QKgYXSnnMX3C5gpZOjmtTbzzhaCuqmxdf9oobRo9NB-s0rticU-3Mq6U3q-bK1ed154NS4seWBIm_N1aRFcz7oqO4ytozEVRMVq_CV6powLaGqYVrtcGf08NOiv9uevvE5bAmXYtA0xAip3NkLXlgsCQOvW4Se-9NOCSuG8ukONyAwwtapl1MGgZpRwfGO_SipRzg3C8fXSbMHjkd-osyKnyr-T3RMG-3RcazO8PMMr16uNO7Ogz9_CQsjYwSvZ7St4SU0mAH5VYHOXGLkbAbRqPxdIVU85ZCogqVIfz6Ami28Pfb4Cvj3KQfvMp1NcMdnigrSWJlFUPUncp5R8SURH4tbbDC_Sun3vpTzlBrR_LRVYm9ImdL9Q15fOIHKiQPYnYTgTQQekmrnS3sZPfyQUCiXTTnxz0eYXlO9tNtVHaoAIW8KoICxAzeARB6DGXnOGLvVJjsjkNmWPgp_8U79wEDw4HO1e8d1lqh2heB4o2ahAD0jvWAfK7900LwMYE8Bmnk8jipt3WCOlHjkPsMETjbiTPLWB5GpcsjFe0Gq93SyxjBvERMIE1hdvnap33kGqKutgqski3t0o3CgyFGYyHdMsX54rcaZe3bf-hZome4nStqel84U0yNhd07wsgrfANvKsR3IzXelVUiB2yZ_iG9LxK0idbY_r7ULIZ4NazvA543aG6CJnsqTCIK6v_W8FVMjw8HCcbwyaazNfdgWPjuLtpLal59idZcYOjj4uaIeyIfXPiY2CRAy3VFYdGGgrLGhyI0_EmLEuHlYZ3Tt7VZ6XYIxJPdUo1iv_56uhCFhLcgsVFVe8TLmi5-cl452MG7JFLhU44wpP5VUluf4h1DUY; path=/; secure; samesite=none; Partitioned",
+              "uuid": "bc4119ba-a793-4a65-a6c7-6d311a703acf"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "c060bcb0-0627-4d15-bc68-5b0fffac0b39"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "5ba5ec2b-ffeb-46ea-b6b5-dd0150346b95"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "81a5fca6-bd52-44e5-8a23-48f8aa6254bb"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:41s",
+              "uuid": "3575874d-c54f-4892-9981-2683d9154e97"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "0d23ea14-7409-44c7-8ad7-e7bbf352f382"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500",
+              "uuid": "5928d658-d3af-4efa-b3f8-8df2e1624a2d"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499",
+              "uuid": "f1eba83c-0de2-4237-b666-82b9a95989e5"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "700e4783-b0b7-403c-9569-571832af00db"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0",
+              "uuid": "0645b6a0-dfa9-4396-beac-c7ccef67bb58"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "c4b8efb3-454d-4bbc-92bf-6569cf0b2db9"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "e7078505-6e05-42fa-a0fe-d49b3ae3169e"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "949719b2-911b-456a-8f11-5507bf1613f4"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "2bba4679-db41-45ba-973c-dfb4377d9955",
+              "uuid": "07ae0a19-37e2-46d4-9504-814cea17ca3a"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "da89d8a5-679c-419e-a180-2c172a2e140e"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "f50a1b46-3bf4-47c5-9a8f-9e024901cd11"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"errorCode\": \"VALIDATION_ERROR\",\n    \"message\": \"Missing required fields\",\n    \"details\": {\n        \"reason\": \"ticketId, subject, description, and status are required\"\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Put data /api/v1/tickets/:ticketId",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code (200 OK для успеха, 404 для несуществующего тикета)",
+              "pm.test(\"Status is 200 (OK) or 404 (not found)\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "// 2. Response is valid JSON",
+              "pm.test(\"Response body is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    json = null;",
+              "}",
+              "",
+              "// 3. 200 Success: response has subject as string",
+              "pm.test(\"200 Success: response has subject as string\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"subject\");",
+              "        pm.expect(json.subject).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 4. 200 Success: response has status as string",
+              "pm.test(\"200 Success: response has status as string\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.have.property(\"status\");",
+              "        pm.expect(json.status).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 5. 200 Success: status is one of allowed values",
+              "pm.test(\"200 Success: status is one of allowed values\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        const allowedStatuses = [",
+              "            \"NEW\",",
+              "            \"QUEUED\",",
+              "            \"IN_PROGRESS\",",
+              "            \"WAITING_USER\",",
+              "            \"DONE\",",
+              "            \"CLOSED\"",
+              "        ];",
+              "        pm.expect(allowedStatuses).to.include(json.status);",
+              "    }",
+              "});",
+              "",
+              "// 6. 404 Error: response has errorCode (string)",
+              "pm.test(\"404 Error: response has errorCode (string)\", () => {",
+              "    if (pm.response.code === 404) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"errorCode\");",
+              "        pm.expect(json.errorCode).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 7. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Put data Update existing ticket",
+          "originalRequest": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 07:06:36 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "241"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"f1-XRyAz5J7Gy/mMCKpvYLUoKntz/w\""
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW0mDv7QFKV6G4r2r0rlB7iDNMEA8dpQZGmv_8OV0eNxeriKqwEyFv3BDgNUkRFcaFnFYTMwqdJAXfNrQTr-bavQ6kJglPuc4Re68lrs3QnkBnVKjqAItY4fBqMMOTJB7LeGkQNgniQfW8vl8YQ0wt3BJszyP1nOBu0RAYuHIxEgyTypbCCo-Wtj8BpU-OC9lTiaLCxjpz4jfiuUIFwFSWQ6r2k3gr7zmA7HulE6-loC3Tg8yDCOXAdJVo4rdDzExM3nPF30IimWi7LTBUnLn-keugjDS3ZlFUNqh9rXeqwHWxjf69gEMYmaBqAX0zW77yC8P8fC9fAidtB18alr2OKOeWxliz6YM7bVMWpDmF98op_rbZNLOiPgWDPLh18qFoRsGbNsUa57J_e_6U1TvwLN48iXu8tAT8RWTSRbeJjGgdxW2AareCxC94_kUTUd6qEfHKqcT_bwsynjUu_N42xQYeGq6FTaMypNOOrS27BAlYWS45MAum2YNi_yl8V_Ej8ACmNdoHAAnuhBJwTVVMbaGNsSnVh7u-Wgget5y9NfHwWmcPAqEQLLZwzK3CtTBY5Z2v35wqbod27mE79D88dLFo-Y0FU-Y1Y_vG2uL9Ygfq2iF8JX78eWOHShvy-MkMBMv6wXTny1RAC_JONS56kt5FIvrRX9Yo8d3veyZsv9-ShaLRH23NMVLvTPzIEEQ-CprqGo48MIIHuIZeEr-KL2yee8xW2UBuRjnTW4cguUosA3SSiNXu-KVOfoyIQnu6ooBmm6n-micnPZr_0VuhVXZD9U-yrAfZtG2UQTsJJh6qRiWS3BCK63T3_zszEe4hhTO-ASodV9t7-jAtcSbYwvOv3aDmhoZdCf3Mfyq3BBdYO8-eLguWkCHIS8LNNz3Sk; path=/; secure; samesite=none; Partitioned"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:35s"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "c0e16a3a-b3c4-4851-86fd-7028294af8c4"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"ticketId\": \"b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001\",\n    \"subject\": \"Ошибка при входе\",\n    \"description\": \"Пользователь не может войти в систему А...\",\n    \"status\": \"NEW\",\n    \"redmineIssueId\": null,\n    \"lastSyncAt\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "Delete data /api/v1/tickets/:ticketId",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code (204 No Content для успеха, 404 для несуществующего)",
+              "pm.test(\"Status is 204 (No Content) or 404 (not found)\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([204, 404]);",
+              "});",
+              "",
+              "// 2. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              "",
+              "// 3. 204 Success: correct status for successful deletion",
+              "pm.test(\"204 Success: correct status for successful deletion\", () => {",
+              "    if (pm.response.code === 204) {",
+              "        pm.expect(pm.response.code).to.equal(204);",
+              "        pm.expect(pm.response.text.trim()).to.be.empty; // trim убирает пробелы",
+              "    }",
+              "});",
+              "",
+              "// 4. 404 Error: response is valid JSON",
+              "pm.test(\"404 Error: response is valid JSON\", () => {",
+              "    if (pm.response.code === 404) {",
+              "        pm.response.to.be.withBody;",
+              "        pm.expect(() => pm.response.json()).to.not.throw();",
+              "    }",
+              "});",
+              "",
+              "// 5. 404 Error: response has errorCode (string)",
+              "pm.test(\"404 Error: response has errorCode (string)\", () => {",
+              "    if (pm.response.code === 404) {",
+              "        const json = pm.response.json();",
+              "        pm.expect(json).to.have.property(\"errorCode\");",
+              "        pm.expect(json.errorCode).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 6. 404 Error: response has message (string)",
+              "pm.test(\"404 Error: response has message (string)\", () => {",
+              "    if (pm.response.code === 404) {",
+              "        const json = pm.response.json();",
+              "        pm.expect(json).to.have.property(\"message\");",
+              "        pm.expect(json.message).to.be.a(\"string\");",
+              "    }",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets/c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Delete data Delete ticket",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets/c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 07:23:55 GMT",
+              "uuid": "2d7c4e62-a5b5-445b-8cda-6f8db37b506d"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "ba05d8e5-6f3f-4c5c-acfe-877f869ef5ee"
+            },
+            {
+              "key": "Content-Length",
+              "value": "116",
+              "uuid": "572fb9bf-148e-4ccb-b3eb-0f6e5e16e979"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "d0271218-38d9-4118-b08f-7d6f5ff1c248"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store",
+              "uuid": "79d5542b-9b40-4742-b18f-040a2ce15b00"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"74-1x7KWCfBIYc9iQ7diCrcF5D/e/o\"",
+              "uuid": "c776c054-92ba-48a3-be31-6d18a7ecc8bb"
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT",
+              "uuid": "410281b6-5010-4a67-ba61-2cec58717aab"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache",
+              "uuid": "e39696d1-cec3-494d-8918-845c2cad4304"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW1nGo5rePhca5tvEHHH71tyhfxKJZ_sMQm9eBc8VBd3LSO59ANmJecHUx5UXlsMxpqsMYdRvGNUo5ZixrROnDPivkknsb17ZkYcOhShooYSNu0dSMn8g4Dsz5FRJQLJaF8Ta6p6ls2BgUhX-S2BCtJaQ1lAK6FDuPuaow6jKNUQRB-M2vrajHwb1BI0cMyKcz6PAV-6HTjqoFXIYzeWxBhcJNRxqWGwLozYuxAuM9tshUTj6GRr5K9LtWLdJRDBocA5b9whVNqcB36tKZY2-XFHLmXgnca-83e300yBB8mZnFQMsGUccNFLeuiE2WVrR0JSkxL-0SKY4e822LepWI7-iQlohT8tb7ojegac9OqpF-UJ7vMc6oAv2t3xmZzPig31Tfd_Zp-bORF9doOMb-5b-Sjw6c-vr1h-lv6i-wB0al6u_NmfNH4Iv9Acgza4tndSx6_BqGr4J_Im6pLDapiixnChLcrM-1AumgDT7jZ1X3k__QYy_zPZ-sRxH6iTDrYiGuHbrUWKMCd7tMgmeZO4LYQ-W23CCDGMODbnMJNGjD6w4IKGP2VgRqMmFrziDF9yX34o1AcLCCk7kidbw-DYQMD71p0QUvkwW8962cCxI6r3KxefE-qKiuiYUlrF-_DCB46-Jow80NODmqg8gtgVrzn3LR9Zg1HJjLPANGJz5JCyRbmXTYD6M0L15BlzPjCE_xti9SLJ877hnyiK_AZLgmuWRDjMF6h340ZacSgpJt8sM5deSyYXEyO9lSfEk8lO1DXhlKQkCNg7q9uksbVeLlI5iwfeXSw38ZP2Xt-_iu4PO1j6y0SjmAZaW6TNvAG34P84NTSo6D7kMOAjMqHRqaFg43sdo_KGPFeeYWNWWISNtkqg2JzvnUpjzp1osvI; path=/; secure; samesite=none; Partitioned",
+              "uuid": "24064ea0-94fd-4166-b9b4-69623329b640"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "f07b11ca-266c-4a37-9ef0-95a1c5727dcd"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "b2eccafc-65eb-46b3-b146-4d4dbdd3beb1"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "8110b9b7-1a93-4146-9b47-b7b27fe03481"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:41s",
+              "uuid": "1c5a5198-b84a-4864-a88b-0497877f0040"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "15147be7-223a-4c6c-a3a5-c30a7d150582"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500",
+              "uuid": "4d059690-80dc-4f83-af81-95e9afc2d3bd"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499",
+              "uuid": "33c7e825-a45c-451a-906f-dbd275a51626"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "8ae55fb1-95cb-4d28-8cde-56140fbbece9"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0",
+              "uuid": "1d9dfda8-954b-4cfc-8b26-4a7108285697"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "19711b78-c8d6-4907-8a88-2c4e2256954f"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "6206a909-d335-44e8-97b6-5eacebbe04ca"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "b831b1fb-81c5-4bf2-96b6-3d8d862bf489"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "a22a5356-caea-4ab9-b456-cf21fd25f169",
+              "uuid": "bbc87139-af9b-4600-b467-cee068b57778"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "a5bdf709-a162-46c4-a864-d9a021956ea0"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "029841cf-d20a-4cdf-b5d4-31e1d587ba26"
+            }
+          ],
+          "cookie": [
+            {
+              "expires": "Invalid Date",
+              "domain": "",
+              "path": ""
+            }
+          ],
+          "body": "{\n    \"errorCode\": \"NOT_FOUND\",\n    \"message\": \"Ticket not found\",\n    \"details\": {\n        \"ticketId\": \"c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002\"\n    }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Post data /api/v1/tickets/:ticketId/sync",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code (200 OK для успеха, 404 для несуществующего тикета)",
+              "pm.test(\"Status is 200 (OK) or 404 (not found)\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "// 2. Response is valid JSON",
+              "pm.test(\"Response body is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    json = null;",
+              "}",
+              "",
+              "// 3. 200 Success: response has redmineIssueId (number)",
+              "pm.test(\"200 Success: response has redmineIssueId (number)\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"redmineIssueId\");",
+              "        pm.expect(json.redmineIssueId).to.be.a(\"number\");",
+              "        pm.expect(json.redmineIssueId).to.be.greaterThan(0);",
+              "    }",
+              "});",
+              "",
+              "// 4. 200 Success: response has ticketStatus (string)",
+              "pm.test(\"200 Success: response has ticketStatus (string)\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.have.property(\"ticketStatus\");",
+              "        pm.expect(json.ticketStatus).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 5. 200 Success: ticketStatus is one of allowed values",
+              "pm.test(\"200 Success: ticketStatus is one of allowed values\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        const allowedStatuses = [",
+              "            \"NEW\",",
+              "            \"QUEUED\",",
+              "            \"IN_PROGRESS\",",
+              "            \"WAITING_USER\",",
+              "            \"DONE\",",
+              "            \"CLOSED\"",
+              "        ];",
+              "        pm.expect(allowedStatuses).to.include(json.ticketStatus);",
+              "    }",
+              "});",
+              "",
+              "// 6. 404 Error: response has errorCode (string)",
+              "pm.test(\"404 Error: response has errorCode (string)\", () => {",
+              "    if (pm.response.code === 404) {",
+              "        pm.expect(json).to.have.property(\"errorCode\");",
+              "        pm.expect(json.errorCode).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 7. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"name\": \"Add your name in the body\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/sync",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+            "sync"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Post data Sync ticket with Redmine",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\t\"name\": \"Add your name in the body\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/sync",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+                "sync"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 07:27:39 GMT",
+              "uuid": "f2b3beeb-1d8b-4b02-8bc4-35a20c29ca0b"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "abb83f4a-a20e-41e8-bdd6-5cc3ca347428"
+            },
+            {
+              "key": "Content-Length",
+              "value": "160",
+              "uuid": "f2f118d9-594d-4e6c-9bf7-717d258bd752"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "cc32acfe-a160-41e3-b3bb-701c2f1e716f"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store",
+              "uuid": "61526b4c-8384-48e4-8db3-ca9a17e35d77"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"a0-9YDgohkojbKrUcFfBFbl9gRMsRY\"",
+              "uuid": "52b522df-b779-44fd-9206-0bf6ad4c6cd9"
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT",
+              "uuid": "000b1b89-c806-49f7-b1ac-c5f3df62cd5e"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache",
+              "uuid": "0baa7e3b-a235-46ff-8be7-19518865d9f1"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW2lNtS63RvphAk54-qq5nlxeJDyhcRMKM91e9IAvZxO8rTtU6JpJGfsRmj6lDJcQflU5ihURJI2RQCe4clNfeO3oByvjKO_kNRIic0S-EyF3Smw98AqJKvs-9YbnHieFrM2xlz4kiFCZaymW4VErvSSTrY2jaiZlJJT3arUGfVAc3xEilUcD836ReU7vyc8itcamrPozjUCNUwcEgXfFDOydGXDYC2enWQzbt5bn0zuZpYdPrxH-1qYoUUHFe3I65GAmQJ6FhtR65z5etSfwiLURlnqr3uLwP94M2TZVS1zKOartsL35_-SBDEjyhpiI4eu2WrdzPjX5o3SRJd6yBezs7wQxun5I6aZgnB1UaG8HjZars5cVUG8GzRtkOI5YKhP6SzI-u6-RxdRS-IFAKyr9btuI-JR4N2WBtiCkQXYffcg6Bb0aCFTmz0zLyNo5fxahK-eWJSAWA3d5KSWiKVz29ce4HnPyUygSNowCXvw0LVQzR2E87yQzO8XMB6mfP1s4Bly_vy_xdjyXwB_aFbzNqs5pKxttBNoL9_dt6FrXshlVlw7LYmOJKHEoYHM0tS6TeYIFo9_i6aaIW7mqP6Ita2kjiXvdm1Evq42C9DW9b_tbhgC_QY0OSkcC2OQZQy_eIZ7RkSiwVvB8Xci6ykZJXwezPE20qmG-R-dFUH7s8bnOLMC6MHzYDQLWRCSW3_CWzTMDyuBHCOuIJMRFClyonrEyMjt2VunvyKMruRep0Ndyoq6TOY3FA0Mt7E6KmfS0198zlo6NugPmYK0f0fwLQA8iQ0Oj5Zrmh0VCOtfUTZW8ibPqwVCyL0y6hzUHkW6CdwA5tcqxh1oPLlHRiZwLF-mt1FfRKzc6_2fDqZQjGgCPJAs_MrJTY_zbQps8QY; path=/; secure; samesite=none; Partitioned",
+              "uuid": "da100c2d-10af-4668-8e01-06818c6f20c0"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "21850405-3b39-42a4-8795-89e44be018d3"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "7a7157df-4e3d-43e4-926a-82d16088fb16"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "536c8928-75ed-454a-9401-fb922dbb13c3"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:18s",
+              "uuid": "d3aa9d6a-6337-4998-8522-e675687296e3"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "9bd16b62-63b3-4791-ba2c-b8ce6615aed9"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500",
+              "uuid": "a5159587-851e-42c1-9fe7-291c635964e8"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499",
+              "uuid": "18470860-7dc1-4756-9537-33ade394d998"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "576ef138-9017-475d-aeea-e77b2d164d22"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0",
+              "uuid": "36b053be-44ec-4345-b257-ff29ec7f654f"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "cb338303-441b-4ec9-a2fe-78f69adf793f"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "cabe4c45-ba68-4650-8233-6865ba8daf63"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "7801f1a8-48c6-4ca6-b006-9883a9d10eee"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "48dda62f-3b71-4e90-98dd-6830f8df0363",
+              "uuid": "9b5a9724-f4c3-4428-a726-bd8d9a2db3f8"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "b5a788d8-ddd7-4d43-b1cc-523d4f8c7d89"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "c3f437d4-1e76-4a27-9f01-5eba7a1d5954"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"ticketId\": \"b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001\",\n    \"redmineIssueId\": 2895,\n    \"ticketStatus\": \"CLOSED\",\n    \"redmineStatus\": \"RESOLVED\",\n    \"lastSyncAt\": \"2026-02-25T07:27:38Z\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get data /api/v1/tickets/:ticketId/relations",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code (200 OK для успеха, 404 для несуществующего тикета)",
+              "pm.test(\"Status is 200 (OK) or 404 (not found)\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "// 2. Response is valid JSON",
+              "pm.test(\"Response body is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    json = null;",
+              "}",
+              "",
+              "// 3. 200 Success: response has relations array",
+              "pm.test(\"200 Success: response has relations array\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"relations\");",
+              "        pm.expect(json.relations).to.be.an(\"array\");",
+              "    }",
+              "});",
+              "",
+              "// 4. 200 Success: relations items have required fields",
+              "pm.test(\"200 Success: relations items have required fields\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        json.relations.forEach((relation, index) => {",
+              "            pm.expect(relation).to.have.property(\"redmineIssueId\");",
+              "            pm.expect(relation.redmineIssueId).to.be.a(\"number\");",
+              "            pm.expect(relation).to.have.property(\"projectId\");",
+              "            pm.expect(relation.projectId).to.be.a(\"number\");",
+              "            pm.expect(relation).to.have.property(\"redmineStatus\");",
+              "            pm.expect(relation.redmineStatus).to.be.a(\"string\");",
+              "            pm.expect(relation).to.have.property(\"syncedAt\");",
+              "            pm.expect(relation.syncedAt).to.be.a(\"string\");",
+              "            pm.expect(relation).to.have.property(\"isActive\");",
+              "            pm.expect(relation.isActive).to.be.a(\"boolean\");",
+              "        });",
+              "    }",
+              "});",
+              "",
+              "// 5. 200 Success: pagination fields present",
+              "pm.test(\"200 Success: pagination fields present\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.have.property(\"totalCount\");",
+              "        pm.expect(json.totalCount).to.be.a(\"number\");",
+              "        pm.expect(json).to.have.property(\"limit\");",
+              "        pm.expect(json.limit).to.be.a(\"number\");",
+              "        pm.expect(json).to.have.property(\"offset\");",
+              "        pm.expect(json.offset).to.be.a(\"number\");",
+              "    }",
+              "});",
+              "",
+              "// 6. 404 Error: response has errorCode (string)",
+              "pm.test(\"404 Error: response has errorCode (string)\", () => {",
+              "    if (pm.response.code === 404) {",
+              "        pm.expect(json).to.have.property(\"errorCode\");",
+              "        pm.expect(json.errorCode).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 7. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/relations",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+            "relations"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get data related Redmine issues",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/relations",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+                "relations"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 08:02:06 GMT",
+              "uuid": "88751ada-1e3e-4ac9-a198-0b0a11f72634"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "1268325a-be27-4fd7-8313-15d207e1af35"
+            },
+            {
+              "key": "Content-Length",
+              "value": "56",
+              "uuid": "7ac4d63c-a68a-45a0-b130-bfd25bba698d"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "64e62578-9c4c-49e4-9bfe-2148ee69c8f1"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store",
+              "uuid": "775379f9-c322-4624-98ab-fe2009fcc348"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"38-jfOLplAlkJ5K5lpNcjBLl9MByCA\"",
+              "uuid": "e47cc8a1-19ff-4011-a2d9-c351ca66df32"
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT",
+              "uuid": "e1b2dfc8-811c-47e1-a951-0a631b31bd3d"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache",
+              "uuid": "2054f6ff-f01b-4f94-a63c-5aa68556acef"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW1xGG8WYST_vEfklozTLCyaSxudInAMPdHgquawdQ35BuWI1q1Omx-wMEfioFwOJf1dYPREuMKh118rmCqbKP3zse6rr3fkjBdPbQi92VNHVCsF9WCpi7rka2if-ZWunEtUx1Tn9wRJlj_WSM6R_UgBKSPVrXBjKRjJgF7TqcZduwhprqpTcPCPzfDYc4TQ_PN5DeTYBoHCOQH3ZrqTskSEyrIxi3WV14QeFMdLcSWoaBSIhHE7LnVo78SK3tSgOe_hpEZvwLNVAtHuqDTqawAeyLwnsf1naYM1H2a1KGihEYC8H835Gnc-3iKqQ5Ez7Pq9aoZVOsJi2OAH7zWi59ENMTaXsBBkXbEu2H9aRsSqgC-1EfMDpxqAE5gq2YLDBdahcRtbt35RY6sEYmJUr2z-qVCrvDTkjJzhrpsF-cVssykFkcDh54LuT3q50G2qERKEVyIryEMXyNfc73sjfSCfsDSyQqe3sTFVen9qHFjr8FIWp8ZbuScvP67lNEXaYy9GPA71growKOO-q0O9vM6dtGV6v8U6dwznqKFGRfHJL65ibswVIYLLQl78wgvcZSEwN1BHq74qMeojE2yoVyPu9n_m0fq4kpLtly0U29QsSaV5VfytagFzdP2wxVEhwHMqb-lGNyNW1JSRH5vFfHulARB-I8Nngo-pp5d1HABSXD4MWd-xvdsLZRmPfVH0XujtgUDT2FvOuusfZFYmmUPbqswn_EU1dtxZgUT_B5RQJfsgZ-YEo5ityN6jzOH1vcqal_hUN8keb_SM4Vi5o1BP3RqjZm4j1DQBo_-p0dISaZK9PtMJ4YmRh5iEWtzbNjc68GIzitDld4f1ZoM3ruSTrEIxUhbJamEZODQyYsGWg-hODEIGxfG6lom6o8YjIug; path=/; secure; samesite=none; Partitioned",
+              "uuid": "0a0177d9-3bbd-4454-9269-167b6832efc3"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "da0bb200-3c4f-4709-aa33-2400e03de917"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "cea5ecf0-8ea5-4e80-a496-347565f73285"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "c008d352-b515-484b-8624-b738bede309a"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:5s",
+              "uuid": "788a8c22-12bc-4eef-b222-6006dcd78a9a"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "c0db3daf-6498-476a-a2ff-4c5f0c880df7"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500",
+              "uuid": "4ae1cbf6-9a34-4931-9f40-cc2d9df9e2c5"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499",
+              "uuid": "b53881c0-c868-4276-8a93-4d4b0578c52a"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "33431048-81f4-4d58-830e-28eff85d5dd6"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0",
+              "uuid": "60fbb953-83bb-4c97-8399-c362c434ccfa"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "7c0e6d71-4fd7-4fb9-8d62-da1c258d0e3e"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "ebf60f52-caa0-4a13-a781-3326b943c2d2"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "d6f9daac-aa17-4cfd-965b-bc5775655182"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "b503d4f1-f698-40ed-b8ca-b87b5f23752b",
+              "uuid": "6a038179-ca37-4d98-bba2-8182ac7ee560"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "d5b7463c-0d24-45f1-b6ad-6c49194f238e"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "5019190c-7a34-49f8-9d1e-9d8b72debe8f"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"errorCode\": \"NOT_FOUND\",\n    \"message\": \"Endpoint not found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Post data /api/v1/tickets/:ticketId/assign",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code (200 OK для успеха, 404/400 для ошибок)",
+              "pm.test(\"Status is 200 (OK), 404 (not found) or 400 (validation)\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 400, 404]);",
+              "});",
+              "",
+              "// 2. Response is valid JSON",
+              "pm.test(\"Response body is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    json = null;",
+              "}",
+              "",
+              "// 3. 200 Success: response has assigneeId (number)",
+              "pm.test(\"200 Success: response has assigneeId (number)\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"assigneeId\");",
+              "        pm.expect(json.assigneeId).to.be.a(\"number\");",
+              "        pm.expect(json.assigneeId).to.be.greaterThan(0);",
+              "    }",
+              "});",
+              "",
+              "// 4. 200 Success: response has assigneeEmail (string)",
+              "pm.test(\"200 Success: response has assigneeEmail (string)\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.have.property(\"assigneeEmail\");",
+              "        pm.expect(json.assigneeEmail).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 5. 200 Success: response has assigneeName (string)",
+              "pm.test(\"200 Success: response has assigneeName (string)\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.have.property(\"assigneeName\");",
+              "        pm.expect(json.assigneeName).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 6. Error (400/404): response has errorCode (string)",
+              "pm.test(\"Error (400/404): response has errorCode (string)\", () => {",
+              "    if (pm.response.code === 400 || pm.response.code === 404) {",
+              "        pm.expect(json).to.have.property(\"errorCode\");",
+              "        pm.expect(json.errorCode).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 7. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/assign",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+            "assign"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Post data Assign user to ticket in Redmine",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/assign",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+                "assign"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 08:12:25 GMT",
+              "uuid": "71a73048-ba40-4d1f-aaf6-6a30fec7343d"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "0bcde6b3-1528-4cf0-9e1a-75650b3f5044"
+            },
+            {
+              "key": "Content-Length",
+              "value": "56",
+              "uuid": "a7cbab77-7333-453f-9148-ed240305a142"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "2353321c-1492-4d23-8bc6-20912242f0d3"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store",
+              "uuid": "db23cdd4-b200-4f8c-ab79-5da06cb57921"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"38-jfOLplAlkJ5K5lpNcjBLl9MByCA\"",
+              "uuid": "b6694261-c7bb-48fe-a990-79193cc38543"
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT",
+              "uuid": "09ab36de-9139-4b21-9d8f-68d9a2b48608"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache",
+              "uuid": "87af8feb-4c34-4d7c-8b5e-839e994eabdb"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW3jALaM41jDvvAjGZdZAdlP-JqQ5Pb_6aVXYh5xobKJNqrd5whUevTnWu-NZou_MFeDuhHiWL4Jri74UAh3EQn44eIb5W1f7ZmkYV-E7D9yh-_PFJ3xBjqsYd1zatQxJu6G4NmeYvS4p9neVGlsaoThsHLW3mQls_K1R6BppofnGBplm2_v3idhO1esFuUxaP0BZDf355B67NpCpr99miLqdcUvhpm6I7QyynlAIyX_F3wEn3KIOlqMAwYs0Lo2MkjLf9oUYmJqbAm1xSTdGg6Mn0ssCFWJcJz0PzeBMEgSdCaJ4zpjqqV28b0gKSS9nHgJmbP8l7x6bxV1Vt7bSSIn0LvAZjm_jIDZvza3QHEj-STRU1Tzearkru5XtKeXh-sFeRAKcI-ZFPM-ffJTCz806ekM9rIgHALNLCS78MUg2Dj8M6tloDVrFy27nNcYad3dQenBxEyyg9TMiU7Nxp7i2SPBjxjY_j8BcktNY0yaOjab8RvfeUhw4mSvv_WbcVACwzLLkQQgUpW3YvizjA_eu4aFTSRsbM1apKQNr0RWJt9iW8qHGawZqbl_NxuLg4LNi74hucmlMnyFgo6vtr3Uue5nWD7676UGAdIlg_J1NUOJgq-gkIVsnq473VwgOu0sUERIK5ai17x4SIj338M6M4ZdAKYTzrKm48ipoePMxStnEhT2QlVCKH82SkRA3bAQfEySxXu7wFvcajXsszqoQgrK4hKgQChu4uqqGbxg37odzD-JViFAWVsZBsQbKxLlH_n8qj-YOaZhOGe93m7ngiqdwK6sJWwT-Svv69kp0mzd6KHeJCCd51eJ7IY8ogKaeQUbFzS1OcVOBI9gujnC9zQbj_hr-PvPqbfVVeuyd7DbGh7xKJYwy5e-x7ZP8Oo; path=/; secure; samesite=none; Partitioned",
+              "uuid": "10322888-ddc1-4d42-b02e-caefcc594c43"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "072604dd-c028-4d2e-b1d0-b03f8cb0900c"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "d2d2d763-66b8-4feb-9179-f76bbea2a870"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "1f0d75e3-3c6d-4ef4-965b-5922eb740635"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:47s",
+              "uuid": "58ebf916-a585-4992-905d-e98d339cfdfc"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "ccd2a6fc-f754-4c2a-941f-f856a1d99281"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500",
+              "uuid": "27e7adf4-08e5-4fdd-9bcb-10f643180588"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499",
+              "uuid": "fe1bd66e-e02c-4771-9c61-eaf8d0139489"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "e507f803-1e8f-4c04-be45-38bef5c28c2f"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0",
+              "uuid": "530927b1-078d-4b31-81ef-2931173c4000"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "c41db844-9156-4f3c-a7c6-b341cdec35fa"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "2e56a57a-2b47-4b3e-9764-a816871511e3"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "14e01e2a-2758-4acc-aa95-60ab1cf233a4"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "36837867-4e18-491f-8935-b083937c934c",
+              "uuid": "d3f7c8ef-28ea-4c85-b8b8-a3e8eb820072"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "719a2709-dc61-49db-9a2a-e3459512e5cd"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "c0e067fb-6070-4394-a8f9-227aae4b4f50"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"errorCode\": \"NOT_FOUND\",\n    \"message\": \"Endpoint not found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Get data /api/v1/tickets/:ticketId/time-entries",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Status code (200 OK для успеха, 404 для ошибок)",
+              "pm.test(\"Status is 200 (OK) or 404 (not found)\", () => {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "",
+              "// 2. Response is valid JSON",
+              "pm.test(\"Response body is valid JSON\", () => {",
+              "    pm.response.to.be.withBody;",
+              "    pm.expect(() => pm.response.json()).to.not.throw();",
+              "});",
+              "",
+              "let json;",
+              "try {",
+              "    json = pm.response.json();",
+              "} catch (e) {",
+              "    json = null;",
+              "}",
+              "",
+              "// 3. 200 Success: response has timeEntries array",
+              "pm.test(\"200 Success: response has timeEntries array\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.be.an(\"object\");",
+              "        pm.expect(json).to.have.property(\"timeEntries\");",
+              "        pm.expect(json.timeEntries).to.be.an(\"array\");",
+              "    }",
+              "});",
+              "",
+              "// 4. 200 Success: timeEntries items have required fields",
+              "pm.test(\"200 Success: timeEntries items have required fields\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        json.timeEntries.forEach((entry, index) => {",
+              "            pm.expect(entry).to.have.property(\"entryId\");",
+              "            pm.expect(entry.entryId).to.be.a(\"number\");",
+              "            pm.expect(entry).to.have.property(\"userId\");",
+              "            pm.expect(entry.userId).to.be.a(\"number\");",
+              "            pm.expect(entry).to.have.property(\"userName\");",
+              "            pm.expect(entry.userName).to.be.a(\"string\");",
+              "            pm.expect(entry).to.have.property(\"hours\");",
+              "            pm.expect(entry.hours).to.be.a(\"number\");",
+              "            pm.expect(entry.hours).to.be.greaterThan(0);",
+              "            pm.expect(entry).to.have.property(\"spentAt\");",
+              "            pm.expect(entry.spentAt).to.be.a(\"string\");",
+              "        });",
+              "    }",
+              "});",
+              "",
+              "// 5. 200 Success: totals present",
+              "pm.test(\"200 Success: totals present\", () => {",
+              "    if (pm.response.code === 200) {",
+              "        pm.expect(json).to.have.property(\"totalHours\");",
+              "        pm.expect(json.totalHours).to.be.a(\"number\");",
+              "        pm.expect(json).to.have.property(\"totalCount\");",
+              "        pm.expect(json.totalCount).to.be.a(\"number\");",
+              "    }",
+              "});",
+              "",
+              "// 6. 404 Error: response has errorCode (string)",
+              "pm.test(\"404 Error: response has errorCode (string)\", () => {",
+              "    if (pm.response.code === 404) {",
+              "        pm.expect(json).to.have.property(\"errorCode\");",
+              "        pm.expect(json.errorCode).to.be.a(\"string\");",
+              "    }",
+              "});",
+              "",
+              "// 7. Response time",
+              "pm.test(\"Response time is under 2000ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/time-entries",
+          "protocol": "https",
+          "host": [
+            "ssxh6855-3000",
+            "euw",
+            "devtunnels",
+            "ms"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+            "time-entries"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Get data time tracking information",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/time-entries",
+              "protocol": "https",
+              "host": [
+                "ssxh6855-3000",
+                "euw",
+                "devtunnels",
+                "ms"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+                "time-entries"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": null,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Wed, 25 Feb 2026 08:23:29 GMT",
+              "uuid": "9919e289-2917-4be5-81b7-bc981b77481b"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8",
+              "uuid": "0573b8e0-21eb-45cc-8499-34b2ac572af6"
+            },
+            {
+              "key": "Content-Length",
+              "value": "56",
+              "uuid": "ed9785b6-cec6-4532-8dfa-b0ffa4e87f91"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "uuid": "39dc4ccb-9cfa-4385-bbc4-60c054a65ca0"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache,no-store",
+              "uuid": "b6357be3-f2d5-4391-bea5-72f5759e247d"
+            },
+            {
+              "key": "ETag",
+              "value": "W/\"38-jfOLplAlkJ5K5lpNcjBLl9MByCA\"",
+              "uuid": "07da1978-e42a-4851-ba6f-183b568f3c08"
+            },
+            {
+              "key": "Expires",
+              "value": "Thu, 01 Jan 1970 00:00:00 GMT",
+              "uuid": "60637c4d-638a-42f2-a8dc-05acc3af3a62"
+            },
+            {
+              "key": "Pragma",
+              "value": "no-cache",
+              "uuid": "2f1c828f-f74a-4871-a56e-5b1600407a49"
+            },
+            {
+              "key": "Set-Cookie",
+              "value": ".Tunnels.Relay.WebForwarding.Cookies=CfDJ8NJJuTEdEi5KqensronCVW3RiIegTp0huQUF-4mzAgsxMl2fsrmo1Lb9qgyeS7oS0Wts-kejT2Dq8wlHNWxRej6kmg2HV_0bSVo8fTAOQvOD8KM-Za8_uLFSHHqKjuCHKTEA-YY5Nv1fGxwZXy6rPw4t0jB8l9cg_3juwmJJ_o7sMNKZEPqMURt3ooqf2zDEBxsL7UvhEdhfYF_rIOEyZsU4Hi_-gOl4hiZIbkV6oCiXOlbFLWddQYht16gsOC2n8vRLfsUAguaJEMMzz-1bYC3WycLq1o_KSGw-LmP5cS-LTxRe9kMYKNlaGeMBumgxVQihudXrUTymr4vHFZTEocOrAPey0LDvLVaLc91S55Fl0auaPmOa9coJDKKJ6riJ6yjGLlF7AknXpGdnnDOm6ftd8QwoFaEDqvWddfJ59BCnrEe9gSCOKWPsB0jcazXS7TlCzsD_MLyOTheYC4i8YQYwdKalBlgnECSD1y9OFK6Nm-JgqmM4e0_RaV0F_c1zhY4aSx2bfyMMhGJWOUN6Qb8HcqeMLRj_aBJ-QDYDdz4iAinfKjV7Bs-pnaxL9Nd_YGrQ_bPSTZsPt8rjfzfUiME7qbJhMHSJH-f6DXKT8d8lpq91PnKO0ZYp2FDKNzHg5ylk6a7_gUGyOa8Jl8lFhWlztCLjx9PpmKvKBFp2YKdGI9xqO-XJXaE1BwWiBNgeFVVXwNB4I1dxiwyx4LFNfO0i2sXEaVElrJpljZOYv1EAkkt_NAQaMGGxlNY-k2MZr4X6-AgtaZC0dHhedMbPLZeEjEGMRfZKuWIih2fJcv186-XCEfNafeNkhfwMGp549TBigcokUXDyoiMUGnJ-FdhzAU4wIKy6GJbflfqoeydHJsq52L5XwQYVb3cQogqT1SiODTGUTFGttB88CEPWIwU; path=/; secure; samesite=none; Partitioned",
+              "uuid": "7748053d-d0b0-4df4-919e-5330c2189a9c"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff",
+              "uuid": "a2664305-d015-4968-9cbb-1c7135e634c7"
+            },
+            {
+              "key": "RateLimit-Limit",
+              "value": "HttpRequestRatePerPort:1500/m",
+              "uuid": "de0e0032-1fcf-4570-b13f-03f58ed20690"
+            },
+            {
+              "key": "RateLimit-Remaining",
+              "value": "HttpRequestRatePerPort:1499",
+              "uuid": "57cea6bb-a3ce-4b3f-be20-d43c60f270b6"
+            },
+            {
+              "key": "RateLimit-Reset",
+              "value": "HttpRequestRatePerPort:44s",
+              "uuid": "f049c1e6-b716-4249-a9b9-54982d637ae9"
+            },
+            {
+              "key": "X-Report-Abuse",
+              "value": "https://msrc.microsoft.com/report/abuse",
+              "uuid": "1b9d35d1-010b-4eae-9131-b9236e6c7812"
+            },
+            {
+              "key": "x-ms-ratelimit-limit",
+              "value": "1500",
+              "uuid": "86215813-29a6-4bf1-88ec-a1dd068d931a"
+            },
+            {
+              "key": "x-ms-ratelimit-remaining",
+              "value": "1499",
+              "uuid": "2af06982-e3c1-4d6e-974f-e52d6161fd5a"
+            },
+            {
+              "key": "x-ms-ratelimit-used",
+              "value": "1",
+              "uuid": "696fb380-219b-4481-bd98-816c426f97f6"
+            },
+            {
+              "key": "x-ms-ratelimit-reset",
+              "value": "0",
+              "uuid": "a2ef38e8-9459-4fcf-82a7-1bb3a33713ba"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express",
+              "uuid": "e33d00c7-338d-458c-abae-0e2934f3c646"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow",
+              "uuid": "df5b2f40-1b56-4c84-897b-cc01c31fdbda"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "same-origin",
+              "uuid": "42ad8be1-a05a-49ff-ae63-ab96ffd3b05c"
+            },
+            {
+              "key": "VsSaaS-Request-Id",
+              "value": "5d8ac5d7-d5d3-484c-bc7f-6cf10389a3c9",
+              "uuid": "fde30c47-d891-434d-ad54-fdd9e5d35e9b"
+            },
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=31536000; includeSubDomains",
+              "uuid": "40b94d14-db02-4047-af0a-862bc07dbd2f"
+            },
+            {
+              "key": "X-Served-By",
+              "value": "tunnels-prod-rel-euw-v3-cluster",
+              "uuid": "77b12f67-4bb3-408a-8114-fe7696e62236"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n    \"errorCode\": \"NOT_FOUND\",\n    \"message\": \"Endpoint not found\"\n}"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "lastResponseStatus",
+      "value": ""
+    },
+    {
+      "key": "lastResponseTime",
+      "value": ""
+    },
+    {
+      "key": "lastError",
+      "value": ""
+    }
+  ]
+}

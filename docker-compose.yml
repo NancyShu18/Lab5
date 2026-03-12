@@ -1,0 +1,53 @@
+services:
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tickets
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d
+    networks:
+      - ticket-network
+
+
+  backend-api:
+    build:
+      context: ./backend
+    container_name: backend-api
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      DB_HOST: postgres-db
+      DB_PORT: 5432
+      DB_NAME: tickets
+      DB_USER: postgres
+      DB_PASSWORD: password
+    ports:
+      - "3001:3001"
+    depends_on:
+      -  postgres-db
+    networks:
+      - ticket-network
+
+  frontend-ui:
+    build:
+      context: ./frontend
+    container_name: frontend-ui
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend-api
+    networks:
+      - ticket-network
+
+networks:
+  ticket-network:
+    driver: bridge
+
