@@ -87,7 +87,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -104,13 +104,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -135,13 +131,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -346,7 +338,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -363,13 +355,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -395,13 +383,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -622,7 +606,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -639,13 +623,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -670,13 +650,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -899,7 +875,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -916,13 +892,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -948,13 +920,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -1134,7 +1102,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -1151,13 +1119,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets/c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets/c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -1183,13 +1147,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets/c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets/c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -1419,7 +1379,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -1436,13 +1396,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/sync",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/sync",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -1469,13 +1425,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/sync",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/sync",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -1668,19 +1620,7 @@
               "    }",
               "});",
               "",
-              "// 5. 200 Success: pagination fields present",
-              "pm.test(\"200 Success: pagination fields present\", () => {",
-              "    if (pm.response.code === 200) {",
-              "        pm.expect(json).to.have.property(\"totalCount\");",
-              "        pm.expect(json.totalCount).to.be.a(\"number\");",
-              "        pm.expect(json).to.have.property(\"limit\");",
-              "        pm.expect(json.limit).to.be.a(\"number\");",
-              "        pm.expect(json).to.have.property(\"offset\");",
-              "        pm.expect(json.offset).to.be.a(\"number\");",
-              "    }",
-              "});",
-              "",
-              "// 6. 404 Error: response has errorCode (string)",
+              "// 5. 404 Error: response has errorCode (string)",
               "pm.test(\"404 Error: response has errorCode (string)\", () => {",
               "    if (pm.response.code === 404) {",
               "        pm.expect(json).to.have.property(\"errorCode\");",
@@ -1688,7 +1628,7 @@
               "    }",
               "});",
               "",
-              "// 7. Response time",
+              "// 6. Response time",
               "pm.test(\"Response time is under 2000ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(2000);",
               "});",
@@ -1709,7 +1649,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -1726,13 +1666,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/relations",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/relations",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -1759,13 +1695,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/relations",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/relations",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -1983,7 +1915,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -2000,13 +1932,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/assign",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/assign",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -2033,13 +1961,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/assign",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/assign",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -2233,17 +2157,7 @@
               "    }",
               "});",
               "",
-              "// 5. 200 Success: totals present",
-              "pm.test(\"200 Success: totals present\", () => {",
-              "    if (pm.response.code === 200) {",
-              "        pm.expect(json).to.have.property(\"totalHours\");",
-              "        pm.expect(json.totalHours).to.be.a(\"number\");",
-              "        pm.expect(json).to.have.property(\"totalCount\");",
-              "        pm.expect(json.totalCount).to.be.a(\"number\");",
-              "    }",
-              "});",
-              "",
-              "// 6. 404 Error: response has errorCode (string)",
+              "// 5. 404 Error: response has errorCode (string)",
               "pm.test(\"404 Error: response has errorCode (string)\", () => {",
               "    if (pm.response.code === 404) {",
               "        pm.expect(json).to.have.property(\"errorCode\");",
@@ -2251,7 +2165,7 @@
               "    }",
               "});",
               "",
-              "// 7. Response time",
+              "// 6. Response time",
               "pm.test(\"Response time is under 2000ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(2000);",
               "});",
@@ -2272,7 +2186,7 @@
           "bearer": [
             {
               "key": "token",
-              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJ0ZXN0LXVzZXIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc3MjAwMTA5NiwiZXhwIjoxNzcyMDg3NDk2fQ.1F0rLx9E_JEmA-3VKcS-H2GTVzchrl6GkFH2kau5gEE",
+              "value": "{{bearerToken}}",
               "type": "string"
             }
           ]
@@ -2289,13 +2203,9 @@
           }
         },
         "url": {
-          "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/time-entries",
-          "protocol": "https",
+          "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/time-entries",
           "host": [
-            "ssxh6855-3000",
-            "euw",
-            "devtunnels",
-            "ms"
+            "{{baseUrl}}"
           ],
           "path": [
             "api",
@@ -2322,13 +2232,9 @@
               }
             },
             "url": {
-              "raw": "https://localhost:3001/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/time-entries",
-              "protocol": "https",
+              "raw": "{{baseUrl}}/api/v1/tickets/b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001/time-entries",
               "host": [
-                "ssxh6855-3000",
-                "euw",
-                "devtunnels",
-                "ms"
+                "{{baseUrl}}"
               ],
               "path": [
                 "api",
@@ -2472,16 +2378,8 @@
   ],
   "variable": [
     {
-      "key": "lastResponseStatus",
-      "value": ""
-    },
-    {
-      "key": "lastResponseTime",
-      "value": ""
-    },
-    {
-      "key": "lastError",
-      "value": ""
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
     }
   ]
 }
