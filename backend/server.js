@@ -1,5 +1,4 @@
 const express = require("express");
-const cors = require("cors");
 const jwt = require("jsonwebtoken");
 const bodyParser = require("body-parser");
 const { validate: uuidValidate } = require("uuid");
@@ -8,57 +7,68 @@ const { Pool } = require("pg");
 const app = express();
 app.use(cors());
 app.use(bodyParser.json());
-
 const PORT = 3001;
 const JWT_SECRET =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IjEyMzQ0MzIxMTIzNCIsImFkbWluIjp0cnVlLCJpYXQiOjE1MTYyMzkwMjJ9.Y4yJMrpR6P7QIJWy8jeTYUh92J-D1RPz7wuPsE-NRdg";
 
-const pool = new Pool({
-  host: process.env.DB_HOST || "postgres-db",
-  port: process.env.DB_PORT || 5432,
-  database: process.env.DB_NAME || "tickets",
-  user: process.env.DB_USER || "postgres",
-  password: process.env.DB_PASSWORD || "password",
-});
+let mockTickets = [
+  {
+    ticketId: "b5c5b894-0c87-4c7a-8bfe-0d5e4ad3b001",
+    subject: "Ошибка при входе",
+    description: "Пользователь не может войти в систему А...",
+    status: "NEW",
+    redmineIssueId: null,
+    lastSyncAt: null,
+  },
+  {
+    ticketId: "c6d6c895-1d98-5d8b-9cfe-1e6f5be4c002",
+    subject: "Проблема с печатью",
+    description: "Принтер не отвечает на запросы",
+    status: "IN_PROGRESS",
+    redmineIssueId: 1234,
+    lastSyncAt: "2026-01-26T10:30:00Z",
+  },
+  {
+    ticketId: "d7e7d996-2e09-6e9c-8d0f-2f7g6cf5d003",
+    subject: "Обновление ПО",
+    description: "Требуется обновление драйверов",
+    status: "QUEUED",
+    redmineIssueId: null,
+    lastSyncAt: null,
+  },
+  {
+    ticketId: "e8f8e097-3f10-7f0d-9e1g-3g8h7dg6e004",
+    subject: "Сбой сети",
+    description: "Потеря соединения с сервером",
+    status: "WAITING_USER",
+    redmineIssueId: 5678,
+    lastSyncAt: "2026-01-25T15:45:00Z",
+  },
+  {
+    ticketId: "f9g9f198-4g21-8g1e-0f2h-4h9i8eh7f005",
+    subject: "Завершенный тикет",
+    description: "Проблема решена",
+    status: "DONE",
+    redmineIssueId: 9012,
+    lastSyncAt: "2026-01-24T09:15:00Z",
+  },
+];
 
+// Middleware для парсинга JSON
+app.use(bodyParser.json());
+
+// Middleware для логирования запросов
 app.use((req, res, next) => {
   console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
   next();
 });
 
-const authenticateJWT = (req, res, next) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({
-      errorCode: "UNAUTHORIZED",
-      message: "Authorization header is required",
-    });
-  }
-
-  const token = authHeader.split(" ")[1];
-
-  if (!token) {
-    return res.status(401).json({
-      errorCode: "UNAUTHORIZED",
-      message: "Bearer token is required",
-    });
-  }
-
-  try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded;
-    next();
-  } catch {
-    return res.status(403).json({
-      errorCode: "FORBIDDEN",
-      message: "Invalid or expired token",
-    });
-  }
+// Вспомогательная функция для проверки UUID
+const validateUUID = (id) => {
+  return uuidValidate(id);
 };
 
-const validateUUID = (id) => uuidValidate(id);
-
+// Вспомогательная функция для проверки статуса
 const isValidStatus = (status) => {
   const validStatuses = [
     "NEW",
@@ -71,34 +81,31 @@ const isValidStatus = (status) => {
   return validStatuses.includes(status);
 };
 
+// Вспомогательная функция для форматирования ошибок
 const createErrorResponse = (errorCode, message, details = null) => {
   const response = { errorCode, message };
-  if (details) response.details = details;
+  if (details) {
+    response.details = details;
+  }
   return response;
 };
 
-const mapTicket = (row) => ({
-  ticketId: row.ticket_id,
-  subject: row.subject,
-  description: row.description,
-  status: row.status,
-  redmineIssueId: row.redmine_issue_id,
-  lastSyncAt: row.last_sync_at
-    ? new Date(row.last_sync_at).toISOString().replace(/\.\d{3}Z$/, "Z")
-    : null,
-});
-
+// Маршрут для получения токена (тестовый)
 app.post("/api/v1/auth/login", (req, res) => {
+  // В реальном приложении здесь была бы проверка учетных данных
   const token = jwt.sign({ userId: "test-user", role: "user" }, JWT_SECRET, {
     expiresIn: "24h",
   });
+
   res.json({ token });
 });
 
-app.get("/api/v1/tickets", async (req, res) => {
+// 1. GET /api/v1/tickets - Получение списка тикетов с фильтрацией и пагинацией
+app.get("/api/v1/tickets", (req, res) => {
   try {
     const { status, limit = 50, offset = 0 } = req.query;
 
+    // Валидация параметров
     if (status && !isValidStatus(status)) {
       return res.status(400).json(
         createErrorResponse("VALIDATION_ERROR", "Invalid status value", {
@@ -109,8 +116,8 @@ app.get("/api/v1/tickets", async (req, res) => {
       );
     }
 
-    const limitNum = parseInt(limit, 10);
-    const offsetNum = parseInt(offset, 10);
+    const limitNum = parseInt(limit);
+    const offsetNum = parseInt(offset);
 
     if (isNaN(limitNum) || limitNum < 1 || limitNum > 100) {
       return res.status(400).json(
@@ -130,48 +137,41 @@ app.get("/api/v1/tickets", async (req, res) => {
       );
     }
 
-    const countResult = await pool.query(
-      `
-      SELECT COUNT(*)::int AS total_count
-      FROM tickets
-      WHERE ($1::varchar IS NULL OR status = $1)
-      `,
-      [status || null]
-    );
+    // Фильтрация по статусу
+    let filteredTickets = mockTickets;
+    if (status) {
+      filteredTickets = mockTickets.filter((t) => t.status === status);
+    }
 
-    const result = await pool.query(
-      `
-      SELECT ticket_id, subject, description, status, redmine_issue_id, last_sync_at
-      FROM tickets
-      WHERE ($1::varchar IS NULL OR status = $1)
-      ORDER BY created_at DESC
-      LIMIT $2 OFFSET $3
-      `,
-      [status || null, limitNum, offsetNum]
+    const totalCount = filteredTickets.length;
+
+    // Пагинация
+    const paginatedTickets = filteredTickets.slice(
+      offsetNum,
+      offsetNum + limitNum
     );
 
     res.json({
-      tickets: result.rows.map((row) => ({
-        ticketId: row.ticket_id,
-        subject: row.subject,
-        status: row.status,
-        redmineIssueId: row.redmine_issue_id,
-        lastSyncAt: row.last_sync_at
-          ? new Date(row.last_sync_at).toISOString().replace(/\.\d{3}Z$/, "Z")
-          : null,
+      tickets: paginatedTickets.map((t) => ({
+        ticketId: t.ticketId,
+        subject: t.subject,
+        status: t.status,
+        redmineIssueId: t.redmineIssueId,
+        lastSyncAt: t.lastSyncAt,
       })),
-      totalCount: countResult.rows[0].total_count,
+      totalCount,
       limit: limitNum,
       offset: offsetNum,
     });
-  } catch {
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.get("/api/v1/tickets/:ticketId", async (req, res) => {
+// 2. GET /api/v1/tickets/:ticketId - Получение детальной информации о тикете
+app.get("/api/v1/tickets/:ticketId", (req, res) => {
   try {
     const { ticketId } = req.params;
 
@@ -184,33 +184,30 @@ app.get("/api/v1/tickets/:ticketId", async (req, res) => {
       );
     }
 
-    const result = await pool.query(
-      `
-      SELECT ticket_id, subject, description, status, redmine_issue_id, last_sync_at
-      FROM tickets
-      WHERE ticket_id = $1
-      `,
-      [ticketId]
-    );
+    const ticket = mockTickets.find((t) => t.ticketId === ticketId);
 
-    if (result.rows.length === 0) {
+    if (!ticket) {
       return res
         .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
     }
 
-    res.json(mapTicket(result.rows[0]));
-  } catch {
+    res.json(ticket);
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.post("/api/v1/tickets", async (req, res) => {
+// 3. POST /api/v1/tickets - Создание нового тикета
+app.post("/api/v1/tickets", (req, res) => {
   try {
     const { ticketId, subject, description, status } = req.body;
 
+    // Валидация
     if (!ticketId || !subject || !description || !status) {
       return res.status(400).json(
         createErrorResponse("VALIDATION_ERROR", "Missing required fields", {
@@ -247,46 +244,40 @@ app.post("/api/v1/tickets", async (req, res) => {
       );
     }
 
-    const existing = await pool.query(
-      "SELECT ticket_id FROM tickets WHERE ticket_id = $1",
-      [ticketId]
-    );
-
-    if (existing.rows.length > 0) {
-      return res.status(400).json(
-        createErrorResponse("VALIDATION_ERROR", "Ticket with this ID already exists", {
-          field: "ticketId",
-          reason: "must be unique",
-        })
-      );
+    // Проверка уникальности ticketId
+    if (mockTickets.some((t) => t.ticketId === ticketId)) {
+      return res
+        .status(400)
+        .json(
+          createErrorResponse(
+            "VALIDATION_ERROR",
+            "Ticket with this ID already exists",
+            { field: "ticketId", reason: "must be unique" }
+          )
+        );
     }
 
-    const result = await pool.query(
-      `
-      INSERT INTO tickets (ticket_id, subject, description, status, redmine_issue_id, last_sync_at)
-      VALUES ($1, $2, $3, $4, NULL, NULL)
-      RETURNING ticket_id, subject, description, status, redmine_issue_id, last_sync_at
-      `,
-      [ticketId, subject, description, status]
-    );
+    const newTicket = {
+      ticketId,
+      subject,
+      description,
+      status,
+      redmineIssueId: null,
+      lastSyncAt: null,
+    };
 
-    await pool.query(
-      `
-      INSERT INTO ticket_history (ticket_id, field_name, old_value, new_value, changed_by)
-      VALUES ($1, 'status', NULL, $2, 'system')
-      `,
-      [ticketId, status]
-    );
+    mockTickets.push(newTicket);
 
-    res.status(201).json(mapTicket(result.rows[0]));
-  } catch {
+    res.status(201).json(newTicket);
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.put("/api/v1/tickets/:ticketId", async (req, res) => {
+// 4. PUT /api/v1/tickets/:ticketId - Обновление тикета
+app.put("/api/v1/tickets/:ticketId", (req, res) => {
   try {
     const { ticketId } = req.params;
     const { subject, description, status } = req.body;
@@ -300,6 +291,17 @@ app.put("/api/v1/tickets/:ticketId", async (req, res) => {
       );
     }
 
+    const ticketIndex = mockTickets.findIndex((t) => t.ticketId === ticketId);
+
+    if (ticketIndex === -1) {
+      return res
+        .status(404)
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
+    }
+
+    // Валидация полей, если они предоставлены
     if (subject && subject.length > 255) {
       return res.status(400).json(
         createErrorResponse("VALIDATION_ERROR", "Subject too long", {
@@ -319,69 +321,21 @@ app.put("/api/v1/tickets/:ticketId", async (req, res) => {
       );
     }
 
-    const currentResult = await pool.query("SELECT * FROM tickets WHERE ticket_id = $1", [ticketId]);
+    // Обновление только предоставленных полей
+    if (subject) mockTickets[ticketIndex].subject = subject;
+    if (description) mockTickets[ticketIndex].description = description;
+    if (status) mockTickets[ticketIndex].status = status;
 
-    if (currentResult.rows.length === 0) {
-      return res
-        .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
-    }
-
-    const current = currentResult.rows[0];
-
-    const updatedResult = await pool.query(
-      `
-      UPDATE tickets
-      SET
-        subject = COALESCE($2, subject),
-        description = COALESCE($3, description),
-        status = COALESCE($4, status),
-        updated_at = NOW()
-      WHERE ticket_id = $1
-      RETURNING ticket_id, subject, description, status, redmine_issue_id, last_sync_at
-      `,
-      [ticketId, subject || null, description || null, status || null]
-    );
-
-    if (subject && subject !== current.subject) {
-      await pool.query(
-        `
-        INSERT INTO ticket_history (ticket_id, field_name, old_value, new_value, changed_by)
-        VALUES ($1, 'subject', $2, $3, 'system')
-        `,
-        [ticketId, current.subject, subject]
-      );
-    }
-
-    if (description && description !== current.description) {
-      await pool.query(
-        `
-        INSERT INTO ticket_history (ticket_id, field_name, old_value, new_value, changed_by)
-        VALUES ($1, 'description', $2, $3, 'system')
-        `,
-        [ticketId, current.description, description]
-      );
-    }
-
-    if (status && status !== current.status) {
-      await pool.query(
-        `
-        INSERT INTO ticket_history (ticket_id, field_name, old_value, new_value, changed_by)
-        VALUES ($1, 'status', $2, $3, 'system')
-        `,
-        [ticketId, current.status, status]
-      );
-    }
-
-    res.json(mapTicket(updatedResult.rows[0]));
-  } catch {
+    res.json(mockTickets[ticketIndex]);
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.delete("/api/v1/tickets/:ticketId", async (req, res) => {
+// 5. DELETE /api/v1/tickets/:ticketId - Удаление тикета
+app.delete("/api/v1/tickets/:ticketId", (req, res) => {
   try {
     const { ticketId } = req.params;
 
@@ -394,23 +348,29 @@ app.delete("/api/v1/tickets/:ticketId", async (req, res) => {
       );
     }
 
-    const result = await pool.query("DELETE FROM tickets WHERE ticket_id = $1", [ticketId]);
+    const ticketIndex = mockTickets.findIndex((t) => t.ticketId === ticketId);
 
-    if (result.rowCount === 0) {
+    if (ticketIndex === -1) {
       return res
         .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
     }
+
+    // Логическое удаление (удаляем из массива)
+    mockTickets.splice(ticketIndex, 1);
 
     res.status(204).send();
-  } catch {
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.post("/api/v1/tickets/:ticketId/sync", async (req, res) => {
+// 6. POST /api/v1/tickets/:ticketId/sync - Синхронизация с Redmine
+app.post("/api/v1/tickets/:ticketId/sync", (req, res) => {
   try {
     const { ticketId } = req.params;
 
@@ -423,74 +383,75 @@ app.post("/api/v1/tickets/:ticketId/sync", async (req, res) => {
       );
     }
 
-    const currentResult = await pool.query("SELECT * FROM tickets WHERE ticket_id = $1", [ticketId]);
+    const ticket = mockTickets.find((t) => t.ticketId === ticketId);
 
-    if (currentResult.rows.length === 0) {
+    if (!ticket) {
       return res
         .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
     }
 
-    const current = currentResult.rows[0];
-
+    // Моковая синхронизация с Redmine
     const redmineStatuses = ["NEW", "IN_PROGRESS", "RESOLVED", "CLOSED"];
     const randomRedmineStatus =
       redmineStatuses[Math.floor(Math.random() * redmineStatuses.length)];
+    const redmineIssueId =
+      ticket.redmineIssueId || Math.floor(Math.random() * 10000) + 1;
 
-    const ticketStatuses = ["NEW", "QUEUED", "IN_PROGRESS", "WAITING_USER", "DONE", "CLOSED"];
+    // Обновление статуса тикета
+    const ticketStatuses = [
+      "NEW",
+      "QUEUED",
+      "IN_PROGRESS",
+      "WAITING_USER",
+      "DONE",
+      "CLOSED",
+    ];
     const newTicketStatus =
       ticketStatuses[Math.floor(Math.random() * ticketStatuses.length)];
 
-    const redmineIssueId =
-      current.redmine_issue_id || Math.floor(Math.random() * 10000) + 1;
+    const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
-    const updatedResult = await pool.query(
-      `
-      UPDATE tickets
-      SET redmine_issue_id = $2, status = $3, last_sync_at = NOW(), updated_at = NOW()
-      WHERE ticket_id = $1
-      RETURNING ticket_id, redmine_issue_id, status, last_sync_at
-      `,
-      [ticketId, redmineIssueId, newTicketStatus]
-    );
-
-    if (current.status !== newTicketStatus) {
-      await pool.query(
-        `
-        INSERT INTO ticket_history (ticket_id, field_name, old_value, new_value, changed_by)
-        VALUES ($1, 'status', $2, $3, 'system')
-        `,
-        [ticketId, current.status, newTicketStatus]
-      );
-    }
-
-    if (String(current.redmine_issue_id || "") !== String(redmineIssueId)) {
-      await pool.query(
-        `
-        INSERT INTO ticket_history (ticket_id, field_name, old_value, new_value, changed_by)
-        VALUES ($1, 'redmine_issue_id', $2, $3, 'system')
-        `,
-        [ticketId, current.redmine_issue_id, redmineIssueId]
-      );
-    }
+    // Обновление тикета
+    const ticketIndex = mockTickets.findIndex((t) => t.ticketId === ticketId);
+    mockTickets[ticketIndex] = {
+      ...ticket,
+      redmineIssueId,
+      status: newTicketStatus,
+      lastSyncAt: now,
+    };
 
     res.json({
       ticketId,
-      redmineIssueId: updatedResult.rows[0].redmine_issue_id,
-      ticketStatus: updatedResult.rows[0].status,
+      redmineIssueId,
+      ticketStatus: newTicketStatus,
       redmineStatus: randomRedmineStatus,
-      lastSyncAt: new Date(updatedResult.rows[0].last_sync_at)
-        .toISOString()
-        .replace(/\.\d{3}Z$/, "Z"),
+      lastSyncAt: now,
     });
-  } catch {
+  } catch (error) {
+    // Моковая ошибка Redmine (примерно в 10% случаев)
+    if (Math.random() < 0.1) {
+      return res
+        .status(502)
+        .json(
+          createErrorResponse(
+            "REDMINE_UNAVAILABLE",
+            "Redmine API is temporarily unavailable"
+          )
+        );
+    }
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.get("/api/v1/tickets/:ticketId/history", async (req, res) => {
+// Дополнительные ручки для полноты API
+
+// 7. GET /api/v1/tickets/:ticketId/history - Получение истории изменений тикета
+app.get("/api/v1/tickets/:ticketId/history", (req, res) => {
   try {
     const { ticketId } = req.params;
 
@@ -503,79 +464,93 @@ app.get("/api/v1/tickets/:ticketId/history", async (req, res) => {
       );
     }
 
-    const ticketResult = await pool.query("SELECT ticket_id FROM tickets WHERE ticket_id = $1", [ticketId]);
+    const ticket = mockTickets.find((t) => t.ticketId === ticketId);
 
-    if (ticketResult.rows.length === 0) {
+    if (!ticket) {
       return res
         .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
     }
 
-    const historyResult = await pool.query(
-      `
-      SELECT changed_at AS timestamp, field_name AS field, old_value AS "oldValue",
-             new_value AS "newValue", changed_by AS "user"
-      FROM ticket_history
-      WHERE ticket_id = $1
-      ORDER BY changed_at DESC
-      `,
-      [ticketId]
-    );
+    // Моковая история изменений
+    const history = [
+      {
+        timestamp: "2026-01-27T10:00:00Z",
+        field: "status",
+        oldValue: "NEW",
+        newValue: "QUEUED",
+        user: "system",
+      },
+      {
+        timestamp: "2026-01-27T11:30:00Z",
+        field: "redmineIssueId",
+        oldValue: null,
+        newValue: "1234",
+        user: "system",
+      },
+      {
+        timestamp: "2026-01-27T12:15:00Z",
+        field: "status",
+        oldValue: "QUEUED",
+        newValue: "IN_PROGRESS",
+        user: "operator",
+      },
+    ];
 
     res.json({
       ticketId,
-      history: historyResult.rows.map((r) => ({
-        timestamp: new Date(r.timestamp).toISOString().replace(/\.\d{3}Z$/, "Z"),
-        field: r.field,
-        oldValue: r.oldValue,
-        newValue: r.newValue,
-        user: r.user,
-      })),
+      history,
     });
-  } catch {
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.get("/api/v1/stats/tickets", async (req, res) => {
+// 8. GET /api/v1/stats/tickets - Получение статистики по тикетам
+app.get("/api/v1/stats/tickets", (req, res) => {
   try {
-    const totalResult = await pool.query("SELECT COUNT(*)::int AS total FROM tickets");
-    const statusResult = await pool.query(
-      "SELECT status, COUNT(*)::int AS count FROM tickets GROUP BY status"
-    );
-    const syncedResult = await pool.query(
-      "SELECT COUNT(*)::int AS count FROM tickets WHERE redmine_issue_id IS NOT NULL"
-    );
-
-    const byStatus = {
-      NEW: 0,
-      QUEUED: 0,
-      IN_PROGRESS: 0,
-      WAITING_USER: 0,
-      DONE: 0,
-      CLOSED: 0,
+    // Моковая статистика
+    const stats = {
+      total: mockTickets.length,
+      byStatus: {
+        NEW: mockTickets.filter((t) => t.status === "NEW").length,
+        QUEUED: mockTickets.filter((t) => t.status === "QUEUED").length,
+        IN_PROGRESS: mockTickets.filter((t) => t.status === "IN_PROGRESS")
+          .length,
+        WAITING_USER: mockTickets.filter((t) => t.status === "WAITING_USER")
+          .length,
+        DONE: mockTickets.filter((t) => t.status === "DONE").length,
+        CLOSED: mockTickets.filter((t) => t.status === "CLOSED").length,
+      },
+      syncedWithRedmine: mockTickets.filter((t) => t.redmineIssueId !== null)
+        .length,
+      lastSyncStats: {
+        last24h: 3,
+        last7d: 15,
+        last30d: 42,
+      },
+      generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
     };
 
-    statusResult.rows.forEach((row) => {
-      byStatus[row.status] = row.count;
-    });
-
-    res.json({
-      total: totalResult.rows[0].total,
-      byStatus,
-      syncedWithRedmine: syncedResult.rows[0].count,
-      generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
-    });
-  } catch {
+    res.json(stats);
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.post("/api/v1/tickets/:ticketId/comments", async (req, res) => {
+// Обработка 404 для несуществующих маршрутов
+app.use("*", (req, res) => {
+  res.status(404).json(createErrorResponse("NOT_FOUND", "Endpoint not found"));
+});
+
+// 9. POST /api/v1/tickets/:ticketId/comments - Добавление комментария к тикету в Redmine
+app.post("/api/v1/tickets/:ticketId/comments", (req, res) => {
   try {
     const { ticketId } = req.params;
     const { comment, isPrivate = false } = req.body;
@@ -589,6 +564,29 @@ app.post("/api/v1/tickets/:ticketId/comments", async (req, res) => {
       );
     }
 
+    const ticket = mockTickets.find((t) => t.ticketId === ticketId);
+
+    if (!ticket) {
+      return res
+        .status(404)
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
+    }
+
+    if (!ticket.redmineIssueId) {
+      return res
+        .status(400)
+        .json(
+          createErrorResponse(
+            "VALIDATION_ERROR",
+            "Ticket is not synced with Redmine",
+            { reason: "redmineIssueId is null" }
+          )
+        );
+    }
+
+    // Валидация комментария
     if (!comment || comment.trim().length === 0) {
       return res.status(400).json(
         createErrorResponse("VALIDATION_ERROR", "Comment cannot be empty", {
@@ -607,54 +605,41 @@ app.post("/api/v1/tickets/:ticketId/comments", async (req, res) => {
       );
     }
 
-    const ticketResult = await pool.query(
-      "SELECT ticket_id, redmine_issue_id FROM tickets WHERE ticket_id = $1",
-      [ticketId]
-    );
-
-    if (ticketResult.rows.length === 0) {
-      return res
-        .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
-    }
-
-    const ticket = ticketResult.rows[0];
-
-    if (!ticket.redmine_issue_id) {
-      return res.status(400).json(
-        createErrorResponse("VALIDATION_ERROR", "Ticket is not synced with Redmine", {
-          reason: "redmineIssueId is null",
-        })
-      );
-    }
-
-    const result = await pool.query(
-      `
-      INSERT INTO ticket_comments (ticket_id, comment, is_private, author)
-      VALUES ($1, $2, $3, $4)
-      RETURNING id, ticket_id, comment, is_private, author, created_at
-      `,
-      [ticketId, comment.trim(), isPrivate, req.user?.userId || "system"]
-    );
+    // Моковый ответ после добавления комментария
+    const commentId = Math.floor(Math.random() * 1000000);
+    const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
     res.status(201).json({
       ticketId,
-      redmineIssueId: ticket.redmine_issue_id,
-      commentId: result.rows[0].id,
-      comment: result.rows[0].comment,
-      isPrivate: result.rows[0].is_private,
-      author: result.rows[0].author,
-      createdAt: new Date(result.rows[0].created_at).toISOString().replace(/\.\d{3}Z$/, "Z"),
+      redmineIssueId: ticket.redmineIssueId,
+      commentId,
+      comment: comment.trim(),
+      isPrivate,
+      author: req.user?.userId || "system",
+      createdAt: now,
       status: "posted",
     });
-  } catch {
+  } catch (error) {
+    // Моковая ошибка Redmine API
+    if (Math.random() < 0.1) {
+      return res
+        .status(502)
+        .json(
+          createErrorResponse(
+            "REDMINE_UNAVAILABLE",
+            "Unable to post comment to Redmine",
+            { details: "Redmine API timeout" }
+          )
+        );
+    }
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.get("/api/v1/tickets/:ticketId/relations", async (req, res) => {
+// 10. GET /api/v1/tickets/:ticketId/relations - Получение связанных задач из Redmine
+app.get("/api/v1/tickets/:ticketId/relations", (req, res) => {
   try {
     const { ticketId } = req.params;
     const { relationType } = req.query;
@@ -668,6 +653,29 @@ app.get("/api/v1/tickets/:ticketId/relations", async (req, res) => {
       );
     }
 
+    const ticket = mockTickets.find((t) => t.ticketId === ticketId);
+
+    if (!ticket) {
+      return res
+        .status(404)
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
+    }
+
+    if (!ticket.redmineIssueId) {
+      return res
+        .status(400)
+        .json(
+          createErrorResponse(
+            "VALIDATION_ERROR",
+            "Ticket is not synced with Redmine",
+            { reason: "redmineIssueId is null" }
+          )
+        );
+    }
+
+    // Валидация типа связи (если указан)
     const validRelationTypes = [
       "relates",
       "duplicates",
@@ -677,7 +685,6 @@ app.get("/api/v1/tickets/:ticketId/relations", async (req, res) => {
       "precedes",
       "follows",
     ];
-
     if (relationType && !validRelationTypes.includes(relationType)) {
       return res.status(400).json(
         createErrorResponse("VALIDATION_ERROR", "Invalid relation type", {
@@ -687,76 +694,84 @@ app.get("/api/v1/tickets/:ticketId/relations", async (req, res) => {
       );
     }
 
-    const ticketResult = await pool.query(
-      "SELECT ticket_id, redmine_issue_id FROM tickets WHERE ticket_id = $1",
-      [ticketId]
-    );
+    // Моковые связанные задачи
+    const mockRelations = [
+      {
+        relationId: 1001,
+        ticketId: ticket.ticketId,
+        redmineIssueId: ticket.redmineIssueId,
+        relatedIssueId: 5678,
+        relatedTicketId: "e8f8e097-3f10-7f0d-9e1g-3g8h7dg6e004",
+        relationType: "blocks",
+        direction: "outgoing",
+        description: "Блокирует задачу #5678",
+        createdOn: "2026-01-25T10:30:00Z",
+      },
+      {
+        relationId: 1002,
+        ticketId: ticket.ticketId,
+        redmineIssueId: ticket.redmineIssueId,
+        relatedIssueId: 9012,
+        relatedTicketId: "f9g9f198-4g21-8g1e-0f2h-4h9i8eh7f005",
+        relationType: "relates",
+        direction: "incoming",
+        description: "Связана с задачей #9012",
+        createdOn: "2026-01-26T14:15:00Z",
+      },
+      {
+        relationId: 1003,
+        ticketId: ticket.ticketId,
+        redmineIssueId: ticket.redmineIssueId,
+        relatedIssueId: 3456,
+        relatedTicketId: null, // Задача не синхронизирована с нашим API
+        relationType: "duplicates",
+        direction: "outgoing",
+        description: "Дублирует задачу #3456",
+        createdOn: "2026-01-27T09:45:00Z",
+      },
+    ];
 
-    if (ticketResult.rows.length === 0) {
-      return res
-        .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
-    }
-
-    const ticket = ticketResult.rows[0];
-
-    if (!ticket.redmine_issue_id) {
-      return res.status(400).json(
-        createErrorResponse("VALIDATION_ERROR", "Ticket is not synced with Redmine", {
-          reason: "redmineIssueId is null",
-        })
+    // Фильтрация по типу связи
+    let filteredRelations = mockRelations;
+    if (relationType) {
+      filteredRelations = mockRelations.filter(
+        (r) => r.relationType === relationType
       );
     }
 
-    const result = await pool.query(
-      `
-      SELECT
-        tr.id AS relation_id,
-        tr.ticket_id,
-        tr.related_issue_id,
-        tr.related_ticket_id,
-        tr.relation_type,
-        tr.direction,
-        tr.description,
-        tr.created_on,
-        rt.subject AS related_ticket_subject,
-        rt.status AS related_ticket_status
-      FROM ticket_relations tr
-      LEFT JOIN tickets rt ON rt.ticket_id = tr.related_ticket_id
-      WHERE tr.ticket_id = $1
-        AND ($2::varchar IS NULL OR tr.relation_type = $2)
-      ORDER BY tr.created_on DESC
-      `,
-      [ticketId, relationType || null]
-    );
+    // Обогащаем данные информацией о связанных тикетах из нашей системы
+    const enrichedRelations = filteredRelations.map((relation) => {
+      if (relation.relatedTicketId) {
+        const relatedTicket = mockTickets.find(
+          (t) => t.ticketId === relation.relatedTicketId
+        );
+        if (relatedTicket) {
+          return {
+            ...relation,
+            relatedTicketSubject: relatedTicket.subject,
+            relatedTicketStatus: relatedTicket.status,
+          };
+        }
+      }
+      return relation;
+    });
 
     res.json({
       ticketId,
-      redmineIssueId: ticket.redmine_issue_id,
-      totalRelations: result.rows.length,
-      relations: result.rows.map((r) => ({
-        relationId: r.relation_id,
-        ticketId: r.ticket_id,
-        redmineIssueId: ticket.redmine_issue_id,
-        relatedIssueId: r.related_issue_id,
-        relatedTicketId: r.related_ticket_id,
-        relationType: r.relation_type,
-        direction: r.direction,
-        description: r.description,
-        createdOn: new Date(r.created_on).toISOString().replace(/\.\d{3}Z$/, "Z"),
-        relatedTicketSubject: r.related_ticket_subject,
-        relatedTicketStatus: r.related_ticket_status,
-      })),
+      redmineIssueId: ticket.redmineIssueId,
+      totalRelations: filteredRelations.length,
+      relations: enrichedRelations,
       syncedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
     });
-  } catch {
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.post("/api/v1/tickets/:ticketId/assign", async (req, res) => {
+// 11. POST /api/v1/tickets/:ticketId/assign - Назначение исполнителя на тикет в Redmine
+app.post("/api/v1/tickets/:ticketId/assign", (req, res) => {
   try {
     const { ticketId } = req.params;
     const { assigneeId, assigneeName } = req.body;
@@ -771,84 +786,93 @@ app.post("/api/v1/tickets/:ticketId/assign", async (req, res) => {
     }
 
     if (!assigneeId && !assigneeName) {
-      return res.status(400).json(
-        createErrorResponse(
-          "VALIDATION_ERROR",
-          "Either assigneeId or assigneeName is required",
-          { reason: "specify at least one assignee identifier" }
-        )
-      );
+      return res
+        .status(400)
+        .json(
+          createErrorResponse(
+            "VALIDATION_ERROR",
+            "Either assigneeId or assigneeName is required",
+            { reason: "specify at least one assignee identifier" }
+          )
+        );
     }
 
-    const ticketResult = await pool.query(
-      "SELECT * FROM tickets WHERE ticket_id = $1",
-      [ticketId]
-    );
+    const ticket = mockTickets.find((t) => t.ticketId === ticketId);
 
-    if (ticketResult.rows.length === 0) {
+    if (!ticket) {
       return res
         .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
+        .json(
+          createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+        );
     }
 
-    const ticket = ticketResult.rows[0];
+    if (!ticket.redmineIssueId) {
+      return res
+        .status(400)
+        .json(
+          createErrorResponse(
+            "VALIDATION_ERROR",
+            "Ticket is not synced with Redmine",
+            { reason: "redmineIssueId is null" }
+          )
+        );
+    }
 
-    if (!ticket.redmine_issue_id) {
-      return res.status(400).json(
-        createErrorResponse("VALIDATION_ERROR", "Ticket is not synced with Redmine", {
-          reason: "redmineIssueId is null",
-        })
+    // Моковые данные исполнителей
+    const mockAssignees = [
+      {
+        id: 101,
+        name: "Иван Петров",
+        email: "ivan.petrov@example.com",
+        role: "developer",
+      },
+      {
+        id: 102,
+        name: "Мария Сидорова",
+        email: "maria.sidorova@example.com",
+        role: "tester",
+      },
+      {
+        id: 103,
+        name: "Алексей Смирнов",
+        email: "alexey.smirnov@example.com",
+        role: "teamlead",
+      },
+      {
+        id: 104,
+        name: "Елена Козлова",
+        email: "elena.kozlova@example.com",
+        role: "analyst",
+      },
+    ];
+
+    // Находим исполнителя по ID или имени
+    let assignee = null;
+    if (assigneeId) {
+      assignee = mockAssignees.find((a) => a.id === parseInt(assigneeId));
+    } else if (assigneeName) {
+      assignee = mockAssignees.find((a) =>
+        a.name.toLowerCase().includes(assigneeName.toLowerCase())
       );
     }
 
-    const assigneeResult = await pool.query(
-      `
-      SELECT id, name, email, role
-      FROM assignees
-      WHERE ($1::bigint IS NOT NULL AND id = $1)
-         OR ($2::varchar IS NOT NULL AND LOWER(name) LIKE LOWER('%' || $2 || '%'))
-      ORDER BY id
-      LIMIT 1
-      `,
-      [assigneeId || null, assigneeName || null]
-    );
+    // Если исполнитель не найден, используем первого из списка
+    if (!assignee) {
+      assignee = mockAssignees[0];
+    }
 
-    const assignee =
-      assigneeResult.rows[0] ||
-      (await pool.query("SELECT id, name, email, role FROM assignees ORDER BY id LIMIT 1")).rows[0];
+    const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 
-    await pool.query(
-      "UPDATE ticket_assignments SET is_active = FALSE WHERE ticket_id = $1",
-      [ticketId]
-    );
-
-    const assignmentResult = await pool.query(
-      `
-      INSERT INTO ticket_assignments (ticket_id, assignee_id, assigned_by, is_active)
-      VALUES ($1, $2, $3, TRUE)
-      RETURNING id, assigned_at
-      `,
-      [ticketId, assignee.id, req.user?.userId || "system"]
-    );
-
-    await pool.query(
-      `
-      UPDATE tickets
-      SET status = CASE WHEN status = 'NEW' THEN 'IN_PROGRESS' ELSE status END,
-          updated_at = NOW()
-      WHERE ticket_id = $1
-      `,
-      [ticketId]
-    );
-
-    const updatedTicketResult = await pool.query(
-      "SELECT status, redmine_issue_id FROM tickets WHERE ticket_id = $1",
-      [ticketId]
-    );
+    // Обновляем статус тикета на IN_PROGRESS при назначении
+    const ticketIndex = mockTickets.findIndex((t) => t.ticketId === ticketId);
+    if (ticketIndex !== -1 && mockTickets[ticketIndex].status === "NEW") {
+      mockTickets[ticketIndex].status = "IN_PROGRESS";
+    }
 
     res.json({
       ticketId,
-      redmineIssueId: updatedTicketResult.rows[0].redmine_issue_id,
+      redmineIssueId: ticket.redmineIssueId,
       assignment: {
         assignee: {
           id: assignee.id,
@@ -857,150 +881,221 @@ app.post("/api/v1/tickets/:ticketId/assign", async (req, res) => {
           role: assignee.role,
         },
         assignedBy: req.user?.userId || "system",
-        assignedAt: new Date(assignmentResult.rows[0].assigned_at)
-          .toISOString()
-          .replace(/\.\d{3}Z$/, "Z"),
+        assignedAt: now,
         status: "assigned",
       },
-      ticketStatus: updatedTicketResult.rows[0].status,
+      ticketStatus: mockTickets[ticketIndex]?.status || ticket.status,
       notificationSent: true,
       estimatedStartDate: new Date(Date.now() + 86400000)
         .toISOString()
-        .replace(/\.\d{3}Z$/, "Z"),
+        .replace(/\.\d{3}Z$/, "Z"), // +1 день
     });
-  } catch {
+  } catch (error) {
     res
       .status(500)
       .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
   }
 });
 
-app.get("/api/v1/tickets/:ticketId/time-entries", async (req, res) => {
-  try {
-    const { ticketId } = req.params;
-    const { from, to, user } = req.query;
+// 12. GET /api/v1/tickets/:ticketId/time-entries - Получение временных затрат по тикету
+app.get(
+  "/api/v1/tickets/:ticketId/time-entries",
+  (req, res) => {
+    try {
+      const { ticketId } = req.params;
+      const { from, to, user } = req.query;
 
-    if (!validateUUID(ticketId)) {
-      return res.status(400).json(
-        createErrorResponse("VALIDATION_ERROR", "Invalid ticketId format", {
-          field: "ticketId",
-          reason: "must be valid UUID",
-        })
-      );
-    }
-
-    const ticketResult = await pool.query(
-      "SELECT ticket_id, redmine_issue_id FROM tickets WHERE ticket_id = $1",
-      [ticketId]
-    );
-
-    if (ticketResult.rows.length === 0) {
-      return res
-        .status(404)
-        .json(createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId }));
-    }
-
-    const ticket = ticketResult.rows[0];
-
-    const result = await pool.query(
-      `
-      SELECT
-        tte.id,
-        tte.ticket_id,
-        tk.redmine_issue_id,
-        a.name AS user_name,
-        a.id AS user_id,
-        tte.hours,
-        tte.activity,
-        tte.comment,
-        tte.spent_on,
-        tte.created_at
-      FROM ticket_time_entries tte
-      LEFT JOIN assignees a ON a.id = tte.assignee_id
-      JOIN tickets tk ON tk.ticket_id = tte.ticket_id
-      WHERE tte.ticket_id = $1
-        AND ($2::date IS NULL OR tte.spent_on >= $2)
-        AND ($3::date IS NULL OR tte.spent_on <= $3)
-        AND ($4::varchar IS NULL OR LOWER(a.name) LIKE LOWER('%' || $4 || '%') OR CAST(a.id AS varchar) = $4)
-      ORDER BY tte.spent_on, tte.created_at
-      `,
-      [ticketId, from || null, to || null, user || null]
-    );
-
-    const entries = result.rows.map((r) => ({
-      id: r.id,
-      ticketId: r.ticket_id,
-      redmineIssueId: r.redmine_issue_id,
-      user: r.user_name,
-      userId: r.user_id,
-      hours: parseFloat(r.hours),
-      activity: r.activity,
-      comment: r.comment,
-      spentOn: r.spent_on,
-      createdAt: new Date(r.created_at).toISOString().replace(/\.\d{3}Z$/, "Z"),
-    }));
-
-    const totalHours = entries.reduce((sum, e) => sum + e.hours, 0);
-
-    const byActivity = {};
-    entries.forEach((e) => {
-      byActivity[e.activity] = (byActivity[e.activity] || 0) + e.hours;
-    });
-
-    const byUserMap = {};
-    entries.forEach((e) => {
-      if (!byUserMap[e.user]) {
-        byUserMap[e.user] = { totalHours: 0, entries: [] };
+      if (!validateUUID(ticketId)) {
+        return res.status(400).json(
+          createErrorResponse("VALIDATION_ERROR", "Invalid ticketId format", {
+            field: "ticketId",
+            reason: "must be valid UUID",
+          })
+        );
       }
-      byUserMap[e.user].totalHours += e.hours;
-      byUserMap[e.user].entries.push({
-        id: e.id,
-        hours: e.hours,
-        activity: e.activity,
-        spentOn: e.spentOn,
+
+      const ticket = mockTickets.find((t) => t.ticketId === ticketId);
+
+      if (!ticket) {
+        return res
+          .status(404)
+          .json(
+            createErrorResponse("NOT_FOUND", "Ticket not found", { ticketId })
+          );
+      }
+
+      // Моковые временные затраты
+      const mockTimeEntries = [
+        {
+          id: 5001,
+          ticketId: ticket.ticketId,
+          redmineIssueId: ticket.redmineIssueId || 1234,
+          user: "Иван Петров",
+          userId: 101,
+          hours: 2.5,
+          activity: "Разработка",
+          comment: "Анализ проблемы и написание кода",
+          spentOn: "2026-01-25",
+          createdAt: "2026-01-25T10:15:00Z",
+        },
+        {
+          id: 5002,
+          ticketId: ticket.ticketId,
+          redmineIssueId: ticket.redmineIssueId || 1234,
+          user: "Мария Сидорова",
+          userId: 102,
+          hours: 1.0,
+          activity: "Тестирование",
+          comment: "Проверка исправлений",
+          spentOn: "2026-01-26",
+          createdAt: "2026-01-26T14:30:00Z",
+        },
+        {
+          id: 5003,
+          ticketId: ticket.ticketId,
+          redmineIssueId: ticket.redmineIssueId || 1234,
+          user: "Иван Петров",
+          userId: 101,
+          hours: 3.0,
+          activity: "Разработка",
+          comment: "Доработка по результатам тестирования",
+          spentOn: "2026-01-27",
+          createdAt: "2026-01-27T11:45:00Z",
+        },
+        {
+          id: 5004,
+          ticketId: ticket.ticketId,
+          redmineIssueId: ticket.redmineIssueId || 1234,
+          user: "Алексей Смирнов",
+          userId: 103,
+          hours: 0.5,
+          activity: "Код-ревью",
+          comment: "Проверка кода",
+          spentOn: "2026-01-27",
+          createdAt: "2026-01-27T16:20:00Z",
+        },
+      ];
+
+      // Фильтрация по датам
+      let filteredEntries = mockTimeEntries;
+      if (from) {
+        const fromDate = new Date(from);
+        filteredEntries = filteredEntries.filter(
+          (e) => new Date(e.spentOn) >= fromDate
+        );
+      }
+      if (to) {
+        const toDate = new Date(to);
+        filteredEntries = filteredEntries.filter(
+          (e) => new Date(e.spentOn) <= toDate
+        );
+      }
+      if (user) {
+        filteredEntries = filteredEntries.filter(
+          (e) =>
+            e.user.toLowerCase().includes(user.toLowerCase()) ||
+            e.userId.toString() === user
+        );
+      }
+
+      // Расчет статистики
+      const totalHours = filteredEntries.reduce(
+        (sum, entry) => sum + entry.hours,
+        0
+      );
+      const byActivity = filteredEntries.reduce((acc, entry) => {
+        acc[entry.activity] = (acc[entry.activity] || 0) + entry.hours;
+        return acc;
+      }, {});
+      const byUser = filteredEntries.reduce((acc, entry) => {
+        if (!acc[entry.user]) {
+          acc[entry.user] = { total: 0, entries: [] };
+        }
+        acc[entry.user].total += entry.hours;
+        acc[entry.user].entries.push({
+          id: entry.id,
+          hours: entry.hours,
+          activity: entry.activity,
+          spentOn: entry.spentOn,
+        });
+        return acc;
+      }, {});
+
+      res.json({
+        ticketId,
+        redmineIssueId: ticket.redmineIssueId,
+        timeEntries: filteredEntries,
+        statistics: {
+          totalEntries: filteredEntries.length,
+          totalHours: parseFloat(totalHours.toFixed(2)),
+          byActivity,
+          byUser: Object.keys(byUser).map((user) => ({
+            user,
+            totalHours: parseFloat(byUser[user].total.toFixed(2)),
+            entries: byUser[user].entries,
+          })),
+          averagePerDay:
+            filteredEntries.length > 0
+              ? parseFloat((totalHours / filteredEntries.length).toFixed(2))
+              : 0,
+        },
+        period: {
+          from: from || "all",
+          to: to || "all",
+        },
+        generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
       });
-    });
-
-    res.json({
-      ticketId,
-      redmineIssueId: ticket.redmine_issue_id,
-      timeEntries: entries,
-      statistics: {
-        totalEntries: entries.length,
-        totalHours: parseFloat(totalHours.toFixed(2)),
-        byActivity,
-        byUser: Object.entries(byUserMap).map(([userName, data]) => ({
-          user: userName,
-          totalHours: parseFloat(data.totalHours.toFixed(2)),
-          entries: data.entries,
-        })),
-        averagePerDay: entries.length
-          ? parseFloat((totalHours / entries.length).toFixed(2))
-          : 0,
-      },
-      period: {
-        from: from || "all",
-        to: to || "all",
-      },
-      generatedAt: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
-    });
-  } catch {
-    res
-      .status(500)
-      .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
+    } catch (error) {
+      res
+        .status(500)
+        .json(createErrorResponse("INTERNAL_ERROR", "Internal server error"));
+    }
   }
-});
+);
 
-app.use("*", (req, res) => {
-  res.status(404).json(createErrorResponse("NOT_FOUND", "Endpoint not found"));
-});
+// Запуск сервера
+app.listen(PORT, () => {
+  console.log("\n" + "=".repeat(60));
+  console.log(`🚀 Server is running on http://localhost:${PORT}`);
+  console.log("=".repeat(60));
 
-app.listen(PORT, async () => {
-  try {
-    await pool.query("SELECT 1");
-    console.log(`Server is running on http://localhost:${PORT}`);
-    console.log("Connected to PostgreSQL");
-  } catch (err) {
-    console.error("PostgreSQL connection failed:", err.message);
-  }
+  console.log("\n📋 Available endpoints:\n");
+
+  console.log("🔐 Authentication:");
+  console.log("  POST   /api/v1/auth/login");
+  console.log("  └─ Get JWT token for authorization\n");
+
+  console.log("🎫 Core Ticket Operations:");
+  console.log("  GET    /api/v1/tickets");
+  console.log("  └─ List tickets with filters (status, limit, offset)");
+  console.log("  GET    /api/v1/tickets/:ticketId");
+  console.log("  └─ Get detailed ticket information");
+  console.log("  POST   /api/v1/tickets");
+  console.log("  └─ Create a new ticket");
+  console.log("  PUT    /api/v1/tickets/:ticketId");
+  console.log("  └─ Update existing ticket");
+  console.log("  DELETE /api/v1/tickets/:ticketId");
+  console.log("  └─ Delete ticket\n");
+
+  console.log("🔄 Redmine Integration:");
+  console.log("  POST   /api/v1/tickets/:ticketId/sync");
+  console.log("  └─ Sync ticket with Redmine (create/update issue)");
+  console.log("  POST   /api/v1/tickets/:ticketId/comments");
+  console.log("  └─ Add comment to Redmine ticket");
+  console.log("  GET    /api/v1/tickets/:ticketId/relations");
+  console.log("  └─ Get related Redmine issues");
+  console.log("  POST   /api/v1/tickets/:ticketId/assign");
+  console.log("  └─ Assign user to ticket in Redmine");
+  console.log("  GET    /api/v1/tickets/:ticketId/time-entries");
+  console.log("  └─ Get time tracking information\n");
+
+  console.log("📊 Analytics & History:");
+  console.log("  GET    /api/v1/tickets/:ticketId/history");
+  console.log("  └─ Get ticket change history");
+  console.log("  GET    /api/v1/stats/tickets");
+  console.log("  └─ Get ticket statistics\n");
+
+  console.log("=".repeat(60));
+  console.log("✨ API is ready to handle requests");
+  console.log("=".repeat(60) + "\n");
 });
