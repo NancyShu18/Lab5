@@ -41,11 +41,51 @@ jobs:
       - name: Build frontend container
         run: docker compose -f docker-compose.yml build frontend-ui
         
-      - name: Start application
-        run: docker compose -f docker-compose.yml up -d postgres-db backend-api frontend-ui
+      - name: Start database only first
+        run: docker compose -f docker-compose.yml up -d postgres-db
+
+      - name: Wait for database to be ready
+        run: |
+          echo "Waiting for database to be ready..."
+          timeout=60
+          until docker compose -f docker-compose.yml exec -T postgres-db pg_isready -U postgres || [ $timeout -le 0 ]; do
+            echo "Waiting for database connection... $timeout seconds remaining"
+            timeout=$((timeout-5))
+            sleep 5
+          done
+          
+      - name: Run database migrations
+        run: |
+          # Здесь должна быть команда для выполнения миграций
+          # Например, если у вас есть скрипт инициализации:
+          docker compose -f docker-compose.yml exec -T postgres-db psql -U postgres -d ticketlab -f /docker-entrypoint-initdb.d/init.sql
+          
+          # Или если миграции выполняются через бэкенд:
+          docker compose -f docker-compose.yml run --rm backend-api npm run migrate
+
+      - name: Seed test data
+        run: |
+          # Добавьте тестовые данные, если необходимо
+          docker compose -f docker-compose.yml run --rm backend-api npm run seed
+
+      - name: Start full application
+        run: docker compose -f docker-compose.yml up -d backend-api frontend-ui
+
+      - name: Wait for backend to be ready
+        run: |
+          echo "Waiting for backend to be ready..."
+          timeout=60
+          until curl -f http://localhost:3001/health || [ $timeout -le 0 ]; do
+            echo "Waiting for backend... $timeout seconds remaining"
+            timeout=$((timeout-5))
+            sleep 5
+          done
 
       - name: Show running containers
         run: docker compose -f docker-compose.yml ps
+
+      - name: Show backend logs
+        run: docker compose -f docker-compose.yml logs backend-api
 
       - name: Prepare permissions for Newman
         run: chmod -R 777 ./tests
@@ -68,6 +108,15 @@ jobs:
         with:
           name: newman-report
           path: tests/newman-report.json
+
+      - name: Upload backend logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-logs
+          path: |
+            docker-compose-logs.txt
+          retention-days: 7
 
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
